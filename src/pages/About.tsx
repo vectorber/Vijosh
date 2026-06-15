@@ -6,7 +6,7 @@ export default function About() {
     <div>
       <section className="mesh-bg" style={{ padding: '5rem 1.5rem 4rem', position: 'relative', overflow: 'hidden' }}>
         <div className="grid-decoration" style={{ opacity: 0.3 }} />
-        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '700px' }}>
+        <div style={{ maxWidth: '700px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
           <div className="section-line" />
           <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2.5rem,6vw,5rem)', textTransform: 'uppercase', color: '#dde5f5', margin: '0 0 1.5rem', lineHeight: 0.95 }}>About VIJOSH TECH CONSULTS</h1>
           <p style={{ color: '#8aa2c0', fontSize: '1.1rem', lineHeight: 1.8 }}>

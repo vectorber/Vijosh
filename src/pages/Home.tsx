@@ -9,81 +9,49 @@ const WaIcon = () => (
 
 const services = [
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>,
     title: 'Software Development',
     description: 'We build personalised software solutions for businesses — from web apps and internal tools to fully custom platforms tailored to how you work.',
     tag: 'Custom & Scalable',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>,
     title: 'Computer Repairs',
     description: 'Fast, reliable repairs for laptops and desktops. Hardware faults, screen replacements, overheating, boot issues — we fix it right the first time.',
     tag: 'Same-Day Available',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>,
     title: 'Network & WiFi Setup',
     description: 'Professional installation and configuration of routers, access points, and switches for homes and offices. Fast, stable, and secure connectivity.',
     tag: 'Home & Business',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
     title: 'CCTV Installation',
     description: 'Supply and installation of CCTV systems for homes, shops, and offices across Lagos. Remote viewing setup included.',
     tag: 'Security Solutions',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
     title: 'Data Recovery',
     description: 'Lost files? Crashed drive? We recover data from failed hard drives, corrupted storage, and accidentally deleted files.',
     tag: 'No Data No Charge',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <rect x="9" y="9" width="6" height="6"/><path d="M15 9h3l1-1V4l-1-1h-4l-1 1v3M9 9H6L5 8V4l1-1h4l1 1v3M15 15h3l1 1v4l-1 1h-4l-1-1v-3M9 15H6l-1 1v4l1 1h4l1-1v-3"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><rect x="9" y="9" width="6" height="6"/><path d="M15 9h3l1-1V4l-1-1h-4l-1 1v3M9 9H6L5 8V4l1-1h4l1 1v3M15 15h3l1 1v4l-1 1h-4l-1-1v-3M9 15H6l-1 1v4l1 1h4l1-1v-3"/></svg>,
     title: 'Custom PC Builds',
     description: 'We spec and build custom computers to your exact needs and budget — gaming rigs, workstations, business machines, and everything in between.',
     tag: 'Built to Order',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>,
     title: 'IT Consulting',
     description: 'Not sure what tech solution your business needs? We assess your setup and recommend the right tools, systems, and infrastructure to help you grow.',
     tag: 'Strategy & Advice',
   },
   {
-    icon: (
-      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5">
-        <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
-      </svg>
-    ),
+    icon: <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
     title: 'Software Installation & Support',
     description: 'OS reinstalls, antivirus setup, productivity software, drivers, and ongoing IT support for individuals and small businesses.',
     tag: 'Remote & On-Site',
@@ -93,33 +61,48 @@ const services = [
 export default function Home() {
   return (
     <div>
-      {/* HERO */}
-      <section className="mesh-bg" style={{ position: 'relative', overflow: 'hidden', padding: '7rem 1.5rem 6rem', minHeight: '90vh', display: 'flex', alignItems: 'center' }}>
-        <div className="grid-decoration" style={{ opacity: 0.4 }} />
+      {/* HERO — crystal glass background, centered text */}
+      <section style={{
+        position: 'relative',
+        overflow: 'hidden',
+        padding: '7rem 1.5rem 6rem',
+        minHeight: '90vh',
+        display: 'flex',
+        alignItems: 'center',
+        background: 'linear-gradient(135deg, #e8eaf6 0%, #e3f2fd 40%, #f3e5f5 100%)',
+      }}>
+        {/* Crystal shapes */}
+        <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 0 }}>
+          <div style={{ position: 'absolute', right: '-5%', top: '5%', width: '55%', height: '90%', background: 'linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(200,220,255,0.3) 50%, rgba(220,200,255,0.2) 100%)', backdropFilter: 'blur(40px)', borderRadius: '40px', transform: 'rotate(-8deg)', border: '1px solid rgba(255,255,255,0.8)', boxShadow: '0 25px 80px rgba(100,130,255,0.15)' }} />
+          <div style={{ position: 'absolute', right: '5%', top: '15%', width: '40%', height: '70%', background: 'linear-gradient(135deg, rgba(255,255,255,0.7) 0%, rgba(210,230,255,0.4) 100%)', backdropFilter: 'blur(60px)', borderRadius: '30px', transform: 'rotate(4deg)', border: '1px solid rgba(255,255,255,0.9)', boxShadow: '0 15px 60px rgba(100,130,255,0.1)' }} />
+          <div style={{ position: 'absolute', right: '15%', top: '25%', width: '25%', height: '50%', background: 'linear-gradient(135deg, rgba(255,255,255,0.8) 0%, rgba(230,240,255,0.5) 100%)', backdropFilter: 'blur(80px)', borderRadius: '20px', transform: 'rotate(-3deg)', border: '1px solid rgba(255,255,255,1)', boxShadow: '0 10px 40px rgba(100,130,255,0.08)' }} />
+        </div>
+
         <div style={{ maxWidth: '1280px', margin: '0 auto', width: '100%', position: 'relative', zIndex: 1, textAlign: 'center' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.9rem', background: 'rgba(6,194,214,0.08)', border: '1px solid rgba(6,194,214,0.2)', marginBottom: '2rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.9rem', background: 'rgba(6,194,214,0.12)', border: '1px solid rgba(6,194,214,0.35)', marginBottom: '2rem' }}>
             <div style={{ width: 8, height: 8, background: '#06c2d6', borderRadius: '50%' }} />
-            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.72rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#06c2d6' }}>Lagos, Nigeria — Est. 2024</span>
+            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.72rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#06c2d6' }}>Smart Solutions. Real Impact. — Lagos, Nigeria</span>
           </div>
 
-          <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(3rem,8vw,6.5rem)', lineHeight: 0.95, color: '#dde5f5', margin: '0 0 1.5rem', textTransform: 'uppercase' }}>
-            Your Technology<br /><span className="gradient-text">Partner in Lagos</span>
+          <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(3rem,8vw,6.5rem)', lineHeight: 0.95, color: '#0f1829', margin: '0 0 1.5rem', textTransform: 'uppercase' }}>
+            Your Technology<br />
+            <span style={{ color: '#06c2d6' }}>Partner in Lagos</span>
           </h1>
 
-          <p style={{ color: '#8aa2c0', fontSize: '1.15rem', lineHeight: 1.8, margin: '0 auto 2.5rem', maxWidth: '600px' }}>
-            VIJOSH TECH CONSULTS delivers professional IT services, custom software solutions, and expert technical support for homes and businesses across Lagos.
+          <p style={{ color: '#3a5070', fontSize: '1.15rem', lineHeight: 1.8, margin: '0 auto 2.5rem', maxWidth: '600px' }}>
+            VIJOSH TECH CONSULTS designs, develops, and supports technology solutions that help businesses streamline operations, improve efficiency, and accelerate growth — from custom software and websites to IT infrastructure and consulting.
           </p>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'center', marginBottom: '5rem' }}>
             <Link to="/services" className="btn-primary">Explore Services</Link>
             <a href={generalInquiryUrl()} target="_blank" rel="noopener noreferrer" className="btn-whatsapp">
-              <WaIcon /> Get a Free Consultation
+              <WaIcon /> Book Consultation
             </a>
-            <Link to="/products" className="btn-secondary">Visit Store</Link>
+            <Link to="/products" className="btn-secondary" style={{ color: '#0f1829', borderColor: '#0f1829' }}>Visit Store</Link>
           </div>
 
           {/* Stats */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', justifyContent: 'center', paddingTop: '3rem', borderTop: '1px solid #1a2d4a' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '3rem', justifyContent: 'center', paddingTop: '3rem', borderTop: '1px solid rgba(0,0,0,0.1)' }}>
             {[
               { number: '8+', label: 'Services Offered' },
               { number: '100%', label: 'Custom Software' },
@@ -177,9 +160,7 @@ export default function Home() {
             <div key={i} className="service-card" style={{ position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: i % 2 === 0 ? 'linear-gradient(90deg,#06c2d6,transparent)' : 'linear-gradient(90deg,transparent,#06c2d6)' }} />
               <div style={{ marginBottom: '1rem' }}>{service.icon}</div>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap' }}>
-                <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1.2rem', color: '#dde5f5', margin: 0, textTransform: 'uppercase' }}>{service.title}</h3>
-              </div>
+              <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1.2rem', color: '#dde5f5', margin: '0 0 0.75rem', textTransform: 'uppercase' }}>{service.title}</h3>
               <p style={{ color: '#5a7090', fontSize: '0.875rem', lineHeight: 1.7, margin: '0 0 1rem' }}>{service.description}</p>
               <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#06c2d6', border: '1px solid rgba(6,194,214,0.2)', padding: '0.2rem 0.6rem', background: 'rgba(6,194,214,0.06)' }}>{service.tag}</span>
             </div>
@@ -187,7 +168,7 @@ export default function Home() {
         </div>
 
         <div style={{ textAlign: 'center', marginTop: '3rem' }}>
-          <Link to="/services" className="btn-primary">View All Services & Pricing</Link>
+          <Link to="/services" className="btn-primary">View All Services &amp; Pricing</Link>
         </div>
       </section>
 
@@ -247,7 +228,7 @@ export default function Home() {
         <p style={{ color: '#5a7090', fontSize: '0.95rem', lineHeight: 1.7, maxWidth: '560px', marginBottom: '2rem' }}>
           Need a new machine? We stock quality laptops, desktops, gaming PCs, and workstations — all tested and ready to go. We also build custom PCs to your specs and budget.
         </p>
-        <Link to="/products" className="btn-secondary">Browse Computers & Accessories</Link>
+        <Link to="/products" className="btn-secondary">Browse Computers &amp; Accessories</Link>
       </section>
 
       {/* CTA */}

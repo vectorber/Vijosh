@@ -303,7 +303,7 @@ export default function Home() {
               { title: 'CCTV', color: '#06c2d6' },
               { title: 'Data Recovery', color: '#f97316' },
             ].map(item => (
-              <div key={item.title} className="intro-chip" style={{ borderLeft: `3px solid ${item.color}`, border: `1px solid ${item.color}25`, borderLeft: `3px solid ${item.color}` }}>
+              <div key={item.title} className="intro-chip" style={{ border: `1px solid ${item.color}25`, borderLeft: `3px solid ${item.color}` }}>
                 <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1rem', color: '#dde5f5', textTransform: 'uppercase', letterSpacing: '0.05em' }}>{item.title}</span>
               </div>
             ))}

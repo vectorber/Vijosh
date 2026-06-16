@@ -140,6 +140,7 @@ export default function Services() {
   if (sortBy === 'price-desc') filtered = [...filtered].sort((a, b) => (b.price || 0) - (a.price || 0))
 
   return (
+<<<<<<< HEAD
     <div style={{ background: '#070b12', minHeight: '100vh' }}>
       <style>{`
         .store-btn {
@@ -252,6 +253,23 @@ export default function Services() {
               ))}
             </div>
           </div>
+=======
+    <div>
+      {/* Hero */}
+      <section className="mesh-bg" style={{ padding: '5rem 1.5rem 4rem', position: 'relative', overflow: 'hidden' }}>
+        <div className="grid-dots" style={{ opacity: 0.4 }} />
+        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '700px' }}>
+          <div className="section-eyebrow">Professional IT Services</div>
+          <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2.5rem,6vw,5rem)', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 1.25rem', lineHeight: 0.95 }}>
+            IT Solutions<br /><span className="gradient-text">Built for You</span>
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.75, margin: '0 0 2rem', maxWidth: '540px' }}>
+            From same-day repairs to enterprise network design — certified technicians, fair pricing, and no corporate runaround.
+          </p>
+          <a href={generalInquiryUrl()} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+            <WaIcon /> Request Consultation
+          </a>
+>>>>>>> 5b7b85cd2429c10f98d021b633df3fafc9a66691
         </div>
       </section>
 

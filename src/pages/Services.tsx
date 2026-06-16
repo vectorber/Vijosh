@@ -34,7 +34,7 @@ export default function Services() {
       {/* Hero */}
       <section className="mesh-bg" style={{ padding: '5rem 1.5rem 4rem', position: 'relative', overflow: 'hidden' }}>
         <div className="grid-dots" style={{ opacity: 0.4 }} />
-        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '700px' }}>
+        <div style={{ margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '700px' }}>
           <div className="section-eyebrow">Professional IT Services</div>
           <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2.5rem,6vw,5rem)', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 1.25rem', lineHeight: 0.95 }}>
             IT Solutions<br /><span className="gradient-text">Built for You</span>

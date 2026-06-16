@@ -8,14 +8,19 @@ const navLinks = [
   { to: '/services', label: 'Services' },
   { to: '/products', label: 'Store' },
   { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 const SunIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-    <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/>
-    <line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
-    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/>
-    <line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+    <circle cx="12" cy="12" r="5"/>
+    <line x1="12" y1="1" x2="12" y2="3"/>
+    <line x1="12" y1="21" x2="12" y2="23"/>
+    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+    <line x1="1" y1="12" x2="3" y2="12"/>
+    <line x1="21" y1="12" x2="23" y2="12"/>
+    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
     <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
   </svg>
 )
@@ -50,7 +55,6 @@ export function Navbar() {
         padding: '0 1.5rem', height: '64px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '2rem',
       }}>
-        {/* Logo */}
         <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
           <img src="/logo.png" alt="VIJOSH TECH CONSULTS" width={36} height={36} style={{ objectFit: 'contain' }} />
           <span style={{
@@ -61,7 +65,6 @@ export function Navbar() {
           </span>
         </Link>
 
-        {/* Desktop links */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }} className="hide-mobile">
           {navLinks.map(link => (
             <Link
@@ -74,9 +77,7 @@ export function Navbar() {
           ))}
         </div>
 
-        {/* Right controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          {/* Theme toggle */}
           <button
             onClick={toggleTheme}
             style={{
@@ -93,17 +94,16 @@ export function Navbar() {
             <span className="hide-mobile">{theme === 'dark' ? 'Light' : 'Dark'}</span>
           </button>
 
-          {/* WhatsApp CTA - desktop */}
           <a
             href={generalInquiryUrl()}
-            target="_blank" rel="noopener noreferrer"
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn btn-whatsapp hide-mobile"
             style={{ fontSize: '0.8rem', padding: '0.5rem 1rem', borderRadius: '6px' }}
           >
             <WaIcon /> Chat
           </a>
 
-          {/* Mobile hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
             style={{ display: 'none', background: 'none', border: 'none', color: 'var(--text-primary)', cursor: 'pointer', padding: '0.25rem' }}
@@ -118,7 +118,6 @@ export function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile menu */}
       {mobileOpen && (
         <div style={{
           background: 'var(--bg-surface)',
@@ -143,7 +142,8 @@ export function Navbar() {
           ))}
           <a
             href={generalInquiryUrl()}
-            target="_blank" rel="noopener noreferrer"
+            target="_blank"
+            rel="noopener noreferrer"
             className="btn btn-whatsapp"
             style={{ marginTop: '1rem', justifyContent: 'center' }}
           >

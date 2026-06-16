@@ -37,7 +37,7 @@ export default function About() {
       {/* Hero */}
       <section className="mesh-bg" style={{ padding: '5.5rem 1.5rem 4.5rem', position: 'relative', overflow: 'hidden' }}>
         <div className="grid-dots" style={{ opacity: 0.4 }} />
-        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '720px' }}>
+        <div style={{ margin: '0 auto', position: 'relative', zIndex: 1, maxWidth: '720px' }}>
           <div className="section-eyebrow">Our Story</div>
           <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2.5rem,6vw,5rem)', textTransform: 'uppercase', color: 'var(--text-primary)', margin: '0 0 1.25rem', lineHeight: 0.95 }}>
             Built on Trust,<br /><span className="gradient-text">Driven by Tech</span>

@@ -1,460 +1,491 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect, useRef } from 'react'
 import { generalInquiryUrl } from '../lib/whatsapp'
 
 const MAIL = 'mailto:Vijoshconsults@gmail.com'
+const WA = generalInquiryUrl()
 
-const WaIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" />
-  </svg>
-)
+const WaIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+const MailIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+const CartIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
 
-const MailIcon = () => (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
-  </svg>
-)
-
-const categories = [
-  { id: 'all', label: 'All', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> },
-  { id: 'web', label: 'Web Dev', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> },
-  { id: 'software', label: 'Software', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg> },
-  { id: 'support', label: 'IT Support', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg> },
-  { id: 'security', label: 'Security', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> },
-  { id: 'branding', label: 'Branding', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg> },
-  { id: 'hardware', label: 'Hardware', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> },
-  { id: 'training', label: 'Training', icon: <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> },
+// ─── CAROUSEL DEALS ───────────────────────────────────────────────────────────
+const deals = [
+  { id:1, name:'Intel Core i9-13900K Processor', tag:'🔥 Best Deal', price:'₦285,000', old:'₦340,000', discount:'-16%', color:'#06c2d6', emoji:'🖥️' },
+  { id:2, name:'ASUS ROG 27" Gaming Monitor 165Hz', tag:'⚡ Flash Sale', price:'₦195,000', old:'₦240,000', discount:'-19%', color:'#a855f7', emoji:'🖥️' },
+  { id:3, name:'Ubiquiti UniFi 24-Port PoE Switch', tag:'🏷️ Hot Deal', price:'₦420,000', old:'₦510,000', discount:'-18%', color:'#22c55e', emoji:'🔌' },
+  { id:4, name:'Hikvision 8-Camera CCTV Kit', tag:'🔒 Security Deal', price:'₦185,000', old:'₦220,000', discount:'-16%', color:'#f97316', emoji:'📷' },
+  { id:5, name:'APC 1500VA Smart UPS', tag:'⚡ Power Deal', price:'₦155,000', old:'₦190,000', discount:'-18%', color:'#06c2d6', emoji:'🔋' },
+  { id:6, name:'Samsung 970 EVO 1TB NVMe SSD', tag:'💾 Storage Deal', price:'₦78,000', old:'₦95,000', discount:'-18%', color:'#a855f7', emoji:'💾' },
+  { id:7, name:'Logitech MX Master 3 Mouse', tag:'🖱️ New Arrival', price:'₦42,000', old:'₦52,000', discount:'-19%', color:'#22c55e', emoji:'🖱️' },
+  { id:8, name:'HP LaserJet Pro M404dn Printer', tag:'🖨️ Office Deal', price:'₦145,000', old:'₦175,000', discount:'-17%', color:'#f97316', emoji:'🖨️' },
 ]
 
-const products = [
-  {
-    id: 1,
-    category: 'web',
-    name: 'Business Website Package',
-    description: 'Launch a clean, responsive website for your business. Includes design, development, and deployment.',
-    price: 150000,
-    badge: 'Popular',
-    badgeColor: '#f97316',
-    deliveryTime: '7–14 days',
-    type: 'service',
-    color: '#06c2d6',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>,
-  },
-  {
-    id: 2,
-    category: 'web',
-    name: 'E-Commerce Website Setup',
-    description: 'Full online store with product listings, cart, checkout, and payment integration.',
-    price: 280000,
-    badge: 'Full Solution',
-    badgeColor: '#a855f7',
-    deliveryTime: '14–21 days',
-    type: 'service',
-    color: '#a855f7',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>,
-  },
-  {
-    id: 3,
-    category: 'software',
-    name: 'School Management System',
-    description: 'Complete school admin software — student records, fees, timetable, results, and parent portal.',
-    price: null,
-    badge: 'Quote',
-    badgeColor: '#06c2d6',
-    deliveryTime: '30–60 days',
-    type: 'quote',
-    color: '#06c2d6',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>,
-  },
-  {
-    id: 4,
-    category: 'software',
-    name: 'POS Software Setup',
-    description: 'Point-of-sale system for retail shops, restaurants, and salons. Inventory, sales, and receipts.',
-    price: 120000,
-    badge: 'Best Seller',
-    badgeColor: '#22c55e',
-    deliveryTime: '5–10 days',
-    type: 'service',
-    color: '#22c55e',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>,
-  },
-  {
-    id: 5,
-    category: 'support',
-    name: 'Monthly IT Support Plan',
-    description: 'Dedicated monthly tech support for your business. Remote and on-site assistance when you need it.',
-    price: 45000,
-    badge: 'Monthly',
-    badgeColor: '#06c2d6',
-    deliveryTime: 'Ongoing',
-    type: 'service',
-    color: '#06c2d6',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>,
-  },
-  {
-    id: 6,
-    category: 'security',
-    name: 'Cybersecurity Audit',
-    description: 'Full security assessment of your systems, networks, and data. Includes a detailed report and recommendations.',
-    price: null,
-    badge: 'Quote',
-    badgeColor: '#f97316',
-    deliveryTime: '3–7 days',
-    type: 'quote',
-    color: '#f97316',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f97316" strokeWidth="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
-  },
-  {
-    id: 7,
-    category: 'branding',
-    name: 'Logo & Brand Identity',
-    description: 'Professional logo design, color palette, typography, and brand guidelines for your business.',
-    price: 65000,
-    badge: 'Creative',
-    badgeColor: '#a855f7',
-    deliveryTime: '5–7 days',
-    type: 'service',
-    color: '#a855f7',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><path d="M8.56 2.75c4.37 6.03 6.02 9.42 8.03 17.72m2.54-15.38c-3.72 4.35-8.94 5.66-16.88 5.85m19.5 1.9c-3.5-.93-6.63-.82-8.94 0-2.58.92-5.01 2.86-7.44 6.32"/></svg>,
-  },
-  {
-    id: 8,
-    category: 'support',
-    name: 'Business Email Setup',
-    description: 'Professional business email setup (yourname@yourbusiness.com) with cloud hosting and security.',
-    price: 25000,
-    badge: 'Quick Setup',
-    badgeColor: '#22c55e',
-    deliveryTime: '1–2 days',
-    type: 'service',
-    color: '#22c55e',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#22c55e" strokeWidth="1.5"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>,
-  },
-  {
-    id: 9,
-    category: 'hardware',
-    name: 'Custom PC Build',
-    description: 'We spec and build a custom desktop PC to your exact needs — gaming, workstation, or business.',
-    price: 350000,
-    badge: 'Built to Order',
-    badgeColor: '#f97316',
-    deliveryTime: '3–5 days',
-    type: 'service',
-    color: '#f97316',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f97316" strokeWidth="1.5"><rect x="9" y="9" width="6" height="6"/><path d="M15 9h3l1-1V4l-1-1h-4l-1 1v3M9 9H6L5 8V4l1-1h4l1 1v3M15 15h3l1 1v4l-1 1h-4l-1-1v-3M9 15H6l-1 1v4l1 1h4l1-1v-3"/></svg>,
-  },
-  {
-    id: 10,
-    category: 'training',
-    name: 'ICT Training Package',
-    description: 'Hands-on training for individuals and teams. Microsoft Office, cybersecurity basics, and more.',
-    price: 35000,
-    badge: 'Per Person',
-    badgeColor: '#06c2d6',
-    deliveryTime: 'Flexible',
-    type: 'service',
-    color: '#06c2d6',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#06c2d6" strokeWidth="1.5"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>,
-  },
-  {
-    id: 11,
-    category: 'software',
-    name: 'Business Automation Tool',
-    description: 'Automate repetitive tasks in your business — invoicing, follow-ups, reporting, and more.',
-    price: null,
-    badge: 'Quote',
-    badgeColor: '#a855f7',
-    deliveryTime: '14–30 days',
-    type: 'quote',
-    color: '#a855f7',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#a855f7" strokeWidth="1.5"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>,
-  },
-  {
-    id: 12,
-    category: 'security',
-    name: 'CCTV Installation',
-    description: 'Professional CCTV supply and installation for homes, shops, and offices. Remote viewing included.',
-    price: 180000,
-    badge: 'On-Site',
-    badgeColor: '#f97316',
-    deliveryTime: '1–3 days',
-    type: 'service',
-    color: '#f97316',
-    icon: <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#f97316" strokeWidth="1.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>,
-  },
+// ─── ALL NAV CATEGORIES ───────────────────────────────────────────────────────
+const navCats = [
+  { id:'computers', label:'Computers', emoji:'🖥️' },
+  { id:'laptops', label:'Laptops', emoji:'💻' },
+  { id:'components', label:'Components', emoji:'⚙️' },
+  { id:'networking', label:'Networking', emoji:'🌐' },
+  { id:'servers', label:'Servers & Storage', emoji:'🗄️' },
+  { id:'printers', label:'Printers & Scanners', emoji:'🖨️' },
+  { id:'power', label:'Power Solutions', emoji:'🔋' },
+  { id:'security', label:'CCTV & Security', emoji:'📷' },
+  { id:'smarthome', label:'Smart Home & IoT', emoji:'🏠' },
+  { id:'accessories', label:'Accessories', emoji:'🖱️' },
+  { id:'software', label:'Software', emoji:'💿' },
+  { id:'gaming', label:'Gaming', emoji:'🎮' },
+  { id:'education', label:'Education Tech', emoji:'📚' },
+  { id:'business', label:'Business Solutions', emoji:'🏢' },
 ]
+
+// ─── CATEGORY GRID DATA ───────────────────────────────────────────────────────
+const categoryGrids: Record<string, { name: string; icon: string; sub: string; color: string }[]> = {
+  computers: [
+    { name:'Desktop Computers', icon:'🖥️', sub:'Home & office ready', color:'#06c2d6' },
+    { name:'All-in-One PCs', icon:'🖥️', sub:'Clean, compact design', color:'#a855f7' },
+    { name:'Gaming PCs', icon:'🎮', sub:'Built to dominate', color:'#f97316' },
+    { name:'Custom-Built PCs', icon:'🔧', sub:'Your specs, our build', color:'#22c55e' },
+    { name:'Business Workstations', icon:'💼', sub:'Pro-grade performance', color:'#06c2d6' },
+    { name:'Mini PCs', icon:'📦', sub:'Tiny, powerful', color:'#a855f7' },
+    { name:'Refurbished Computers', icon:'♻️', sub:'Tested & certified', color:'#f97316' },
+    { name:'Thin Clients', icon:'⚡', sub:'Lightweight computing', color:'#22c55e' },
+  ],
+  laptops: [
+    { name:'Business Laptops', icon:'💼', sub:'Reliable & professional', color:'#06c2d6' },
+    { name:'Student Laptops', icon:'📚', sub:'Affordable & capable', color:'#22c55e' },
+    { name:'Gaming Laptops', icon:'🎮', sub:'Power on the go', color:'#f97316' },
+    { name:'Ultrabooks', icon:'✨', sub:'Thin. Light. Fast.', color:'#a855f7' },
+    { name:'2-in-1 Convertibles', icon:'🔄', sub:'Laptop meets tablet', color:'#06c2d6' },
+    { name:'Refurbished Laptops', icon:'♻️', sub:'Great value, tested', color:'#22c55e' },
+    { name:'Laptop Accessories', icon:'🔌', sub:'Chargers, batteries & more', color:'#f97316' },
+    { name:'Chromebooks', icon:'🌐', sub:'Cloud-first computing', color:'#a855f7' },
+  ],
+  components: [
+    { name:'Processors (CPUs)', icon:'⚙️', sub:'Intel & AMD', color:'#06c2d6' },
+    { name:'Motherboards', icon:'🔲', sub:'All form factors', color:'#a855f7' },
+    { name:'RAM / Memory', icon:'💾', sub:'DDR4 & DDR5', color:'#22c55e' },
+    { name:'Graphics Cards (GPUs)', icon:'🎨', sub:'NVIDIA & AMD', color:'#f97316' },
+    { name:'SSDs & NVMe', icon:'⚡', sub:'Blazing fast storage', color:'#06c2d6' },
+    { name:'Hard Drives (HDD)', icon:'💿', sub:'High capacity storage', color:'#a855f7' },
+    { name:'Power Supply Units', icon:'🔌', sub:'Modular & standard', color:'#22c55e' },
+    { name:'Cooling Systems', icon:'❄️', sub:'Air & liquid cooling', color:'#f97316' },
+  ],
+  networking: [
+    { name:'Wireless Routers', icon:'📡', sub:'Fast home & office WiFi', color:'#06c2d6' },
+    { name:'Access Points', icon:'🔗', sub:'Wide coverage APs', color:'#22c55e' },
+    { name:'Managed Switches', icon:'🔀', sub:'Enterprise grade', color:'#a855f7' },
+    { name:'PoE Switches', icon:'⚡', sub:'Power over Ethernet', color:'#f97316' },
+    { name:'Firewalls', icon:'🛡️', sub:'Network security', color:'#06c2d6' },
+    { name:'Fiber Optic Equipment', icon:'🔆', sub:'High speed fiber', color:'#22c55e' },
+    { name:'Network Cabinets', icon:'🗄️', sub:'Rack & wall mount', color:'#a855f7' },
+    { name:'Ethernet & Cables', icon:'🔌', sub:'Cat5e, Cat6, Cat6A', color:'#f97316' },
+  ],
+  servers: [
+    { name:'Rack Servers', icon:'🗄️', sub:'Enterprise performance', color:'#06c2d6' },
+    { name:'Tower Servers', icon:'🏢', sub:'SMB & branch office', color:'#a855f7' },
+    { name:'NAS Storage', icon:'💾', sub:'Network attached storage', color:'#22c55e' },
+    { name:'Server Racks', icon:'📦', sub:'All sizes & depths', color:'#f97316' },
+    { name:'Backup Solutions', icon:'🔁', sub:'Automated data backup', color:'#06c2d6' },
+    { name:'KVM Switches', icon:'🖥️', sub:'Multi-server control', color:'#a855f7' },
+    { name:'Enterprise Storage', icon:'🗃️', sub:'SAN & SAS systems', color:'#22c55e' },
+    { name:'Blade Servers', icon:'⚡', sub:'High density compute', color:'#f97316' },
+  ],
+  printers: [
+    { name:'Laser Printers', icon:'🖨️', sub:'Fast & professional', color:'#06c2d6' },
+    { name:'Inkjet Printers', icon:'🖨️', sub:'Photo & document quality', color:'#a855f7' },
+    { name:'Thermal Printers', icon:'🧾', sub:'Receipts & labels', color:'#22c55e' },
+    { name:'Multifunction Printers', icon:'📄', sub:'Print, scan & copy', color:'#f97316' },
+    { name:'Barcode Printers', icon:'📊', sub:'Inventory & retail', color:'#06c2d6' },
+    { name:'Document Scanners', icon:'📷', sub:'High-speed scanning', color:'#a855f7' },
+    { name:'Label Printers', icon:'🏷️', sub:'Shipping & office', color:'#22c55e' },
+    { name:'Printer Consumables', icon:'🖊️', sub:'Ink, toner & paper', color:'#f97316' },
+  ],
+  power: [
+    { name:'UPS Systems', icon:'🔋', sub:'Uninterrupted power', color:'#06c2d6' },
+    { name:'Inverters', icon:'⚡', sub:'Home & office backup', color:'#a855f7' },
+    { name:'Solar Backup Systems', icon:'☀️', sub:'Clean energy storage', color:'#22c55e' },
+    { name:'Voltage Stabilizers', icon:'📊', sub:'Protect your equipment', color:'#f97316' },
+    { name:'Surge Protectors', icon:'🛡️', sub:'Spike & surge guard', color:'#06c2d6' },
+    { name:'Power Distribution', icon:'🔌', sub:'PDUs for server rooms', color:'#a855f7' },
+    { name:'Power Banks (Laptop)', icon:'📱', sub:'High capacity mobile', color:'#22c55e' },
+    { name:'Backup Batteries', icon:'🔋', sub:'Replacement cells', color:'#f97316' },
+  ],
+  security: [
+    { name:'IP Cameras', icon:'📷', sub:'Smart surveillance', color:'#06c2d6' },
+    { name:'CCTV Kits', icon:'📹', sub:'Complete systems', color:'#f97316' },
+    { name:'NVR / DVR Systems', icon:'🎥', sub:'Recording & playback', color:'#a855f7' },
+    { name:'Biometric Systems', icon:'👆', sub:'Fingerprint & face ID', color:'#22c55e' },
+    { name:'Access Control', icon:'🔐', sub:'Door & gate control', color:'#06c2d6' },
+    { name:'Smart Locks', icon:'🔒', sub:'Keyless entry', color:'#f97316' },
+    { name:'Alarm Systems', icon:'🚨', sub:'Intruder detection', color:'#a855f7' },
+    { name:'Motion Sensors', icon:'👁️', sub:'Perimeter security', color:'#22c55e' },
+  ],
+  smarthome: [
+    { name:'Smart Bulbs', icon:'💡', sub:'Colour & dimmable', color:'#f97316' },
+    { name:'Smart Switches', icon:'🔲', sub:'Remote control power', color:'#06c2d6' },
+    { name:'Smart Plugs', icon:'🔌', sub:'Energy monitoring', color:'#22c55e' },
+    { name:'Smart Cameras', icon:'📷', sub:'Home monitoring', color:'#a855f7' },
+    { name:'Smart Door Locks', icon:'🔒', sub:'Fingerprint & app', color:'#06c2d6' },
+    { name:'Home Automation Hubs', icon:'🏠', sub:'Control everything', color:'#f97316' },
+    { name:'Smart Energy Monitors', icon:'📊', sub:'Track your usage', color:'#22c55e' },
+    { name:'Smart Sensors', icon:'🌡️', sub:'Temperature, motion, air', color:'#a855f7' },
+  ],
+  accessories: [
+    { name:'Monitors', icon:'🖥️', sub:'Full HD to 4K', color:'#06c2d6' },
+    { name:'Keyboards', icon:'⌨️', sub:'Mechanical & membrane', color:'#a855f7' },
+    { name:'Mice', icon:'🖱️', sub:'Wired & wireless', color:'#22c55e' },
+    { name:'Webcams', icon:'📷', sub:'HD & 4K video', color:'#f97316' },
+    { name:'Headsets', icon:'🎧', sub:'Noise cancelling', color:'#06c2d6' },
+    { name:'Docking Stations', icon:'🔌', sub:'Expand your laptop', color:'#a855f7' },
+    { name:'External Storage', icon:'💾', sub:'SSD & HDD portable', color:'#22c55e' },
+    { name:'Cables & Adapters', icon:'🔗', sub:'HDMI, USB, DisplayPort', color:'#f97316' },
+  ],
+  software: [
+    { name:'Operating Systems', icon:'💿', sub:'Windows & Linux', color:'#06c2d6' },
+    { name:'Antivirus & Security', icon:'🛡️', sub:'Protect every device', color:'#f97316' },
+    { name:'Office Suites', icon:'📋', sub:'Microsoft & alternatives', color:'#a855f7' },
+    { name:'Accounting Software', icon:'💰', sub:'QuickBooks & more', color:'#22c55e' },
+    { name:'ERP Solutions', icon:'🏢', sub:'End-to-end business', color:'#06c2d6' },
+    { name:'Design Software', icon:'🎨', sub:'Adobe & open source', color:'#f97316' },
+    { name:'Cloud Subscriptions', icon:'☁️', sub:'Microsoft 365 & more', color:'#a855f7' },
+    { name:'Backup Software', icon:'🔁', sub:'Automated protection', color:'#22c55e' },
+  ],
+  gaming: [
+    { name:'Gaming PCs', icon:'🖥️', sub:'RTX-powered rigs', color:'#f97316' },
+    { name:'Gaming Laptops', icon:'💻', sub:'Portable powerhouses', color:'#a855f7' },
+    { name:'Gaming Monitors', icon:'🖥️', sub:'144Hz to 240Hz', color:'#06c2d6' },
+    { name:'Gaming Keyboards', icon:'⌨️', sub:'Mechanical & RGB', color:'#f97316' },
+    { name:'Gaming Mice', icon:'🖱️', sub:'Precision & speed', color:'#22c55e' },
+    { name:'Gaming Headsets', icon:'🎧', sub:'Surround sound', color:'#a855f7' },
+    { name:'Capture Cards', icon:'🎥', sub:'Stream like a pro', color:'#06c2d6' },
+    { name:'Streaming Equipment', icon:'🎙️', sub:'Mic, lights & more', color:'#f97316' },
+  ],
+  education: [
+    { name:'Classroom Projectors', icon:'📽️', sub:'Bright & clear display', color:'#06c2d6' },
+    { name:'Interactive Boards', icon:'📱', sub:'Touch & collaborate', color:'#a855f7' },
+    { name:'Computer Lab Equipment', icon:'🖥️', sub:'Full lab setups', color:'#22c55e' },
+    { name:'Digital Learning Devices', icon:'📚', sub:'Tablets & e-readers', color:'#f97316' },
+    { name:'School Management Systems', icon:'🏫', sub:'Custom software', color:'#06c2d6' },
+    { name:'Educational Software', icon:'💿', sub:'Licensed & affordable', color:'#a855f7' },
+    { name:'Smart Classroom Solutions', icon:'✨', sub:'Complete setups', color:'#22c55e' },
+    { name:'Video Conferencing', icon:'📹', sub:'Zoom & Teams ready', color:'#f97316' },
+  ],
+  business: [
+    { name:'Network Installation', icon:'🌐', sub:'End-to-end setup', color:'#06c2d6' },
+    { name:'Server Deployment', icon:'🗄️', sub:'Rack, config & manage', color:'#a855f7' },
+    { name:'CCTV Installation', icon:'📷', sub:'Supply & install', color:'#f97316' },
+    { name:'Structured Cabling', icon:'🔌', sub:'Cat6 & fiber runs', color:'#22c55e' },
+    { name:'Cloud Solutions', icon:'☁️', sub:'Azure, AWS & more', color:'#06c2d6' },
+    { name:'Managed IT Services', icon:'🛠️', sub:'Monthly support plans', color:'#a855f7' },
+    { name:'IT Consultancy', icon:'💡', sub:'Strategy & planning', color:'#22c55e' },
+    { name:'Disaster Recovery', icon:'🔁', sub:'Backup & continuity', color:'#f97316' },
+  ],
+}
+
+function Carousel() {
+  const [current, setCurrent] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  useEffect(() => {
+    if (!paused) {
+      timerRef.current = setInterval(() => setCurrent(c => (c + 1) % deals.length), 3000)
+    }
+    return () => { if (timerRef.current) clearInterval(timerRef.current) }
+  }, [paused])
+
+  const prev = () => { setCurrent(c => (c - 1 + deals.length) % deals.length) }
+  const next = () => { setCurrent(c => (c + 1) % deals.length) }
+
+  const visible = [
+    deals[(current) % deals.length],
+    deals[(current + 1) % deals.length],
+    deals[(current + 2) % deals.length],
+  ]
+
+  return (
+    <section style={{ background: '#0a0e1a', borderBottom: '1px solid #1a2d4a', padding: '2.5rem 1.5rem' }}
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div style={{ maxWidth: '1280px', margin: '0 auto' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <span style={{ fontSize: '1.2rem' }}>🔥</span>
+            <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '1.6rem', textTransform: 'uppercase', color: '#dde5f5', margin: 0 }}>Best Deals</h2>
+            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f97316', background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.25)', padding: '0.2rem 0.6rem', borderRadius: '999px' }}>Limited Time</span>
+          </div>
+          <div style={{ display: 'flex', gap: '0.5rem' }}>
+            <button onClick={prev} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <button onClick={next} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+          {visible.map((deal, i) => (
+            <div key={`${deal.id}-${i}`} style={{ background: 'linear-gradient(135deg,#0f1829,#131f35)', border: `1px solid ${deal.color}25`, borderRadius: '16px', padding: '1.5rem', position: 'relative', overflow: 'hidden', transition: 'all 0.3s ease', cursor: 'pointer' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = `0 16px 48px ${deal.color}20` }}
+              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none' }}>
+              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg,${deal.color},transparent)` }} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                <span style={{ fontSize: '2.5rem' }}>{deal.emoji}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
+                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: deal.color, background: `${deal.color}12`, border: `1px solid ${deal.color}30`, padding: '0.2rem 0.6rem', borderRadius: '999px' }}>{deal.tag}</span>
+                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '0.85rem', color: '#22c55e', background: 'rgba(34,197,94,0.1)', padding: '0.15rem 0.5rem', borderRadius: '999px' }}>{deal.discount}</span>
+                </div>
+              </div>
+              <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1.05rem', color: '#dde5f5', margin: '0 0 0.75rem', lineHeight: 1.3 }}>{deal.name}</h3>
+              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '1rem' }}>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.3rem', color: deal.color }}>{deal.price}</span>
+                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.82rem', color: '#3a5070', textDecoration: 'line-through' }}>{deal.old}</span>
+              </div>
+              <a href={WA} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.55rem 1rem', borderRadius: '999px', background: `linear-gradient(135deg,${deal.color},${deal.color}99)`, color: 'white', fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.82rem', letterSpacing: '0.06em', textTransform: 'uppercase', textDecoration: 'none', transition: 'all 0.2s' }}
+                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
+                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}>
+                <CartIcon /> Order Now
+              </a>
+            </div>
+          ))}
+        </div>
+
+        {/* Dots */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '1.25rem' }}>
+          {deals.map((_, i) => (
+            <button key={i} onClick={() => setCurrent(i)} style={{ width: i === current ? 24 : 8, height: 8, borderRadius: '999px', background: i === current ? '#06c2d6' : '#1a2d4a', border: 'none', cursor: 'pointer', transition: 'all 0.3s ease', padding: 0 }} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
 
 export default function Products() {
-  const [activeCategory, setActiveCategory] = useState('all')
+  const [activeNav, setActiveNav] = useState('computers')
   const [search, setSearch] = useState('')
-  const [sortBy, setSortBy] = useState('default')
-
-  let filtered = products.filter(p => {
-    const matchCat = activeCategory === 'all' || p.category === activeCategory
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) || p.description.toLowerCase().includes(search.toLowerCase())
-    return matchCat && matchSearch
-  })
-
-  if (sortBy === 'price-asc') filtered = [...filtered].sort((a, b) => (a.price || 999999) - (b.price || 999999))
-  if (sortBy === 'price-desc') filtered = [...filtered].sort((a, b) => (b.price || 0) - (a.price || 0))
+  const [searchFocused, setSearchFocused] = useState(false)
+  const currentCats = categoryGrids[activeNav] || []
+  const filtered = search.trim()
+    ? Object.entries(categoryGrids).flatMap(([, cats]) => cats).filter(c =>
+        c.name.toLowerCase().includes(search.toLowerCase()) || c.sub.toLowerCase().includes(search.toLowerCase()))
+    : currentCats
 
   return (
     <div style={{ background: '#070b12', minHeight: '100vh' }}>
       <style>{`
-        .store-btn {
-          display: inline-flex; align-items: center; gap: 0.45rem;
-          padding: 0.65rem 1.4rem; border-radius: 999px;
-          font-family: 'Barlow Condensed', sans-serif; font-weight: 700;
-          font-size: 0.88rem; letter-spacing: 0.05em; text-transform: uppercase;
-          text-decoration: none; cursor: pointer; border: none;
-          transition: all 0.25s ease;
+        .s-btn { display:inline-flex; align-items:center; gap:0.4rem; padding:0.65rem 1.4rem; border-radius:999px; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:0.85rem; letter-spacing:0.05em; text-transform:uppercase; text-decoration:none; cursor:pointer; border:none; transition:all 0.25s ease; }
+        .s-btn-cyan { background:linear-gradient(135deg,#06c2d6,#0891b2); color:white; box-shadow:0 4px 20px rgba(6,194,214,0.3); }
+        .s-btn-cyan:hover { transform:translateY(-2px); box-shadow:0 8px 30px rgba(6,194,214,0.5); }
+        .s-btn-wa { background:linear-gradient(135deg,#25d366,#128c5e); color:white; }
+        .s-btn-wa:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(37,211,102,0.4); }
+        .s-btn-mail { background:linear-gradient(135deg,#6366f1,#4f46e5); color:white; }
+        .s-btn-mail:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(99,102,241,0.4); }
+        .s-btn-ghost { background:transparent; color:#dde5f5; border:1.5px solid #1a2d4a; }
+        .s-btn-ghost:hover { border-color:#06c2d6; color:#06c2d6; transform:translateY(-2px); }
+        .nav-tab { display:flex; align-items:center; gap:0.4rem; padding:0.55rem 1rem; border-radius:10px; font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:0.82rem; letter-spacing:0.06em; text-transform:uppercase; cursor:pointer; border:1px solid transparent; background:transparent; color:#5a7090; white-space:nowrap; transition:all 0.2s ease; }
+        .nav-tab:hover { color:#dde5f5; background:rgba(255,255,255,0.04); }
+        .nav-tab.active { background:rgba(6,194,214,0.1); border-color:rgba(6,194,214,0.3); color:#06c2d6; }
+        .cat-card { background:#0f1829; border:1px solid #1a2d4a; border-radius:14px; padding:1.25rem; cursor:pointer; transition:all 0.28s ease; position:relative; overflow:hidden; }
+        .cat-card:hover { transform:translateY(-5px); box-shadow:0 20px 50px rgba(0,0,0,0.4); }
+        .cat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--card-color,#06c2d6); opacity:0; transition:opacity 0.2s; }
+        .cat-card:hover::before { opacity:1; }
+        .promo-card { border-radius:16px; padding:2rem; display:flex; align-items:center; justify-content:space-between; gap:1.5rem; transition:all 0.28s ease; cursor:pointer; }
+        .promo-card:hover { transform:translateY(-4px); }
+        .search-wrap input { width:100%; padding:0.9rem 1.25rem 0.9rem 3rem; background:#0f1829; border:1.5px solid #1a2d4a; border-radius:999px; color:#dde5f5; font-size:0.95rem; font-family:inherit; outline:none; transition:border-color 0.2s,box-shadow 0.2s; }
+        .search-wrap input:focus { border-color:#06c2d6; box-shadow:0 0 0 3px rgba(6,194,214,0.1); }
+        .search-wrap input::placeholder { color:#3a5070; }
+        @media (max-width:768px) {
+          .nav-tabs-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+          .nav-tabs-scroll::-webkit-scrollbar { display:none; }
+          .promo-grid { grid-template-columns:1fr !important; }
         }
-        .store-btn-cyan { background: linear-gradient(135deg,#06c2d6,#0891b2); color: white; box-shadow: 0 4px 20px rgba(6,194,214,0.3); }
-        .store-btn-cyan:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(6,194,214,0.5); }
-        .store-btn-wa { background: linear-gradient(135deg,#25d366,#128c5e); color: white; box-shadow: 0 4px 20px rgba(37,211,102,0.25); }
-        .store-btn-wa:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37,211,102,0.45); }
-        .store-btn-mail { background: linear-gradient(135deg,#6366f1,#4f46e5); color: white; box-shadow: 0 4px 20px rgba(99,102,241,0.25); }
-        .store-btn-mail:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(99,102,241,0.45); }
-        .store-btn-ghost { background: transparent; color: #dde5f5; border: 1.5px solid #1a2d4a; }
-        .store-btn-ghost:hover { border-color: #06c2d6; color: #06c2d6; transform: translateY(-2px); }
-        .cat-btn {
-          display: inline-flex; align-items: center; gap: 0.4rem;
-          padding: 0.5rem 1.1rem; border-radius: 999px;
-          font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
-          font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;
-          cursor: pointer; border: 1.5px solid #1a2d4a; background: transparent;
-          color: #5a7090; transition: all 0.2s ease;
-        }
-        .cat-btn:hover { border-color: #06c2d640; color: #dde5f5; }
-        .cat-btn.active { background: rgba(6,194,214,0.1); border-color: #06c2d6; color: #06c2d6; }
-        .product-card {
-          background: #0f1829; border: 1px solid #1a2d4a; border-radius: 16px;
-          overflow: hidden; transition: all 0.3s ease; display: flex; flex-direction: column;
-        }
-        .product-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,0.5); border-color: #06c2d620; }
-        .product-card:hover .card-icon { transform: scale(1.1); }
-        .card-icon { transition: transform 0.3s ease; }
-        .trust-badge {
-          display: inline-flex; align-items: center; gap: 0.3rem;
-          padding: 0.25rem 0.7rem; border-radius: 999px;
-          font-family: 'Barlow Condensed', sans-serif; font-weight: 600;
-          font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
-        }
-        .search-input {
-          width: 100%; padding: 0.85rem 1.25rem 0.85rem 3rem;
-          background: #0f1829; border: 1.5px solid #1a2d4a; border-radius: 999px;
-          color: #dde5f5; font-size: 0.95rem; font-family: inherit; outline: none;
-          transition: border-color 0.2s;
-        }
-        .search-input:focus { border-color: #06c2d6; }
-        .search-input::placeholder { color: #3a5070; }
-        .sort-select {
-          padding: 0.65rem 1.2rem; background: #0f1829; border: 1.5px solid #1a2d4a;
-          border-radius: 999px; color: #8aa2c0; font-family: inherit; font-size: 0.85rem;
-          outline: none; cursor: pointer; transition: border-color 0.2s;
-        }
-        .sort-select:focus { border-color: #06c2d6; }
       `}</style>
 
-      {/* HERO */}
-      <section style={{ background: 'linear-gradient(135deg,#070b12 0%,#0d1424 60%,#0a0f1e 100%)', position: 'relative', overflow: 'hidden', padding: '5rem 1.5rem 4rem' }}>
-        <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 30% 50%,rgba(6,194,214,0.07) 0%,transparent 60%), radial-gradient(ellipse at 80% 20%,rgba(99,102,241,0.06) 0%,transparent 50%)' }} />
-        <div style={{ maxWidth: '1280px', margin: '0 auto', position: 'relative', zIndex: 1, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(300px,1fr))', gap: '4rem', alignItems: 'center' }}>
+      {/* ── HERO ── */}
+      <section style={{ background:'linear-gradient(135deg,#070b12 0%,#0d1424 60%,#0a0f1e 100%)', position:'relative', overflow:'hidden', padding:'4.5rem 1.5rem 3.5rem' }}>
+        <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse at 25% 50%,rgba(6,194,214,0.07),transparent 55%), radial-gradient(ellipse at 75% 30%,rgba(99,102,241,0.07),transparent 55%)' }} />
+        <div style={{ maxWidth:'1280px', margin:'0 auto', position:'relative', zIndex:1, display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(280px,1fr))', gap:'3rem', alignItems:'center' }}>
           <div>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.3rem 1rem', background: 'rgba(6,194,214,0.08)', border: '1px solid rgba(6,194,214,0.2)', borderRadius: '999px', marginBottom: '1.5rem' }}>
-              <div style={{ width: 7, height: 7, background: '#06c2d6', borderRadius: '50%' }} />
-              <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.15em', textTransform: 'uppercase', color: '#06c2d6' }}>Premium ICT Marketplace — Lagos</span>
+            <div style={{ display:'inline-flex', alignItems:'center', gap:'0.5rem', padding:'0.3rem 1rem', background:'rgba(6,194,214,0.08)', border:'1px solid rgba(6,194,214,0.2)', borderRadius:'999px', marginBottom:'1.25rem' }}>
+              <div style={{ width:7, height:7, background:'#06c2d6', borderRadius:'50%' }} />
+              <span style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:600, fontSize:'0.7rem', letterSpacing:'0.15em', textTransform:'uppercase', color:'#06c2d6' }}>Lagos's Premier ICT Store</span>
             </div>
-            <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2.2rem,5vw,4rem)', textTransform: 'uppercase', color: '#dde5f5', margin: '0 0 1rem', lineHeight: 1 }}>
-              Smart ICT Solutions<br />
-              <span style={{ background: 'linear-gradient(135deg,#06c2d6,#6366f1)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>For Modern Businesses</span>
+            <h1 style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:'clamp(2.2rem,5vw,4rem)', textTransform:'uppercase', color:'#dde5f5', margin:'0 0 1rem', lineHeight:1 }}>
+              Find Devices<br />
+              <span style={{ background:'linear-gradient(135deg,#06c2d6,#6366f1)', WebkitBackgroundClip:'text', WebkitTextFillColor:'transparent' }}>That Are Right For You</span>
             </h1>
-            <p style={{ color: '#8aa2c0', fontSize: '1rem', lineHeight: 1.8, margin: '0 0 2rem', maxWidth: '480px' }}>
-              Explore software tools, web solutions, digital services, tech support packages, and ICT products designed to help your business grow.
+            <p style={{ color:'#8aa2c0', fontSize:'1rem', lineHeight:1.8, margin:'0 0 2rem', maxWidth:'440px' }}>
+              Shop the latest and top-tier tech — computers, networking, security, smart home, and business solutions — all in one place.
             </p>
-            <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-              <button onClick={() => document.getElementById('products-grid')?.scrollIntoView({ behavior: 'smooth' })} className="store-btn store-btn-cyan">
-                Shop Solutions
+            <div style={{ display:'flex', gap:'0.75rem', flexWrap:'wrap' }}>
+              <button onClick={() => document.getElementById('store-body')?.scrollIntoView({ behavior:'smooth' })} className="s-btn s-btn-cyan">
+                <CartIcon /> Shop Now
               </button>
-              <a href={MAIL} className="store-btn store-btn-mail"><MailIcon /> Request Custom Service</a>
+              <a href={MAIL} className="s-btn s-btn-mail"><MailIcon /> Request Quote</a>
+              <a href={WA} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa"><WaIcon /> WhatsApp</a>
             </div>
           </div>
 
-          {/* Dashboard preview card */}
-          <div style={{ background: 'linear-gradient(135deg,#0f1829,#131f35)', border: '1px solid #1a2d4a', borderRadius: '20px', padding: '2rem', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg,#06c2d6,#6366f1)' }} />
-            <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.75rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#5a7090', marginBottom: '1.25rem' }}>Our Top Solutions</div>
+          {/* floating product emojis */}
+          <div style={{ position:'relative', height:'260px', display:'flex', alignItems:'center', justifyContent:'center' }}>
             {[
-              { name: 'Business Website Package', price: '₦150,000', color: '#06c2d6' },
-              { name: 'POS Software Setup', price: '₦120,000', color: '#22c55e' },
-              { name: 'Monthly IT Support', price: '₦45,000/mo', color: '#a855f7' },
-              { name: 'Logo & Brand Identity', price: '₦65,000', color: '#f97316' },
+              { e:'🖥️', top:'5%', left:'10%', size:56 },
+              { e:'💻', top:'0%', right:'15%', size:52 },
+              { e:'📡', bottom:'10%', left:'5%', size:44 },
+              { e:'📷', top:'30%', right:'5%', size:44 },
+              { e:'🎮', bottom:'5%', right:'20%', size:48 },
+              { e:'🔋', bottom:'0%', left:'35%', size:40 },
+              { e:'🖨️', top:'10%', left:'40%', size:42 },
             ].map((item, i) => (
-              <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.75rem 0', borderBottom: i < 3 ? '1px solid #1a2d4a' : 'none' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                  <div style={{ width: 8, height: 8, borderRadius: '50%', background: item.color, flexShrink: 0 }} />
-                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.95rem', color: '#dde5f5' }}>{item.name}</span>
-                </div>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.82rem', color: item.color, fontWeight: 600, whiteSpace: 'nowrap' }}>{item.price}</span>
+              <div key={i} style={{ position:'absolute', fontSize:item.size, top:item.top, left:(item as any).left, right:(item as any).right, bottom:(item as any).bottom, filter:'drop-shadow(0 8px 24px rgba(6,194,214,0.2))', animation:`float${i % 3} ${3 + i * 0.4}s ease-in-out infinite alternate` }}>
+                {item.e}
               </div>
             ))}
-            <div style={{ marginTop: '1.25rem', display: 'flex', gap: '0.5rem' }}>
-              <div style={{ flex: 1, padding: '0.6rem', background: 'rgba(6,194,214,0.08)', border: '1px solid rgba(6,194,214,0.15)', borderRadius: '10px', textAlign: 'center' }}>
-                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.1rem', color: '#06c2d6' }}>12+</div>
-                <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.7rem', color: '#5a7090', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Solutions</div>
-              </div>
-              <div style={{ flex: 1, padding: '0.6rem', background: 'rgba(99,102,241,0.08)', border: '1px solid rgba(99,102,241,0.15)', borderRadius: '10px', textAlign: 'center' }}>
-                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.1rem', color: '#a855f7' }}>24hr</div>
-                <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.7rem', color: '#5a7090', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Response</div>
-              </div>
-              <div style={{ flex: 1, padding: '0.6rem', background: 'rgba(37,211,102,0.08)', border: '1px solid rgba(37,211,102,0.15)', borderRadius: '10px', textAlign: 'center' }}>
-                <div style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.1rem', color: '#22c55e' }}>100%</div>
-                <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.7rem', color: '#5a7090', letterSpacing: '0.08em', textTransform: 'uppercase' }}>Custom</div>
-              </div>
+            <div style={{ background:'linear-gradient(135deg,rgba(6,194,214,0.08),rgba(99,102,241,0.08))', border:'1px solid rgba(6,194,214,0.15)', borderRadius:'20px', padding:'1.5rem 2rem', textAlign:'center', backdropFilter:'blur(10px)' }}>
+              <div style={{ fontFamily:"'JetBrains Mono',monospace", fontWeight:700, fontSize:'2rem', color:'#06c2d6' }}>500+</div>
+              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontSize:'0.8rem', color:'#5a7090', textTransform:'uppercase', letterSpacing:'0.1em' }}>Products & Services</div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* TRUST BADGES */}
-      <div style={{ background: '#0d1424', borderTop: '1px solid #1a2d4a', borderBottom: '1px solid #1a2d4a' }}>
-        <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '1.25rem 1.5rem', display: 'flex', gap: '2rem', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center' }}>
-          {[
-            { icon: '🔒', label: 'Secure & Trusted' },
-            { icon: '✅', label: 'Verified ICT Provider' },
-            { icon: '⚡', label: 'Fast Delivery' },
-            { icon: '💬', label: 'WhatsApp Support' },
-            { icon: '🇳🇬', label: 'Lagos Based' },
-          ].map(b => (
-            <div key={b.label} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-              <span style={{ fontSize: '0.9rem' }}>{b.icon}</span>
-              <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.78rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5a7090' }}>{b.label}</span>
+      {/* ── CAROUSEL ── */}
+      <Carousel />
+
+      {/* ── PROMO BANNERS ── */}
+      <div style={{ maxWidth:'1280px', margin:'0 auto', padding:'2.5rem 1.5rem 0' }}>
+        <div className="promo-grid" style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:'1rem' }}>
+          <div className="promo-card" style={{ background:'linear-gradient(135deg,#0f1829,#0d1e30)', border:'1px solid rgba(6,194,214,0.15)' }}>
+            <div>
+              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:800, fontSize:'1.6rem', textTransform:'uppercase', color:'#dde5f5', lineHeight:1, marginBottom:'0.5rem' }}>New Arrivals</div>
+              <div style={{ color:'#5a7090', fontSize:'0.85rem', marginBottom:'1rem' }}>Latest tech just landed</div>
+              <a href={WA} target="_blank" rel="noopener noreferrer" style={{ display:'inline-flex', alignItems:'center', gap:'0.35rem', color:'#06c2d6', fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:'0.85rem', textTransform:'uppercase', textDecoration:'none', letterSpacing:'0.06em' }}>
+                Shop Now <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
             </div>
-          ))}
+            <span style={{ fontSize:'3.5rem' }}>✨</span>
+          </div>
+          <div className="promo-card" style={{ background:'linear-gradient(135deg,#1a0f0a,#2d1508)', border:'1px solid rgba(249,115,22,0.15)' }}>
+            <div>
+              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:800, fontSize:'1.6rem', textTransform:'uppercase', color:'#dde5f5', lineHeight:1, marginBottom:'0.5rem' }}>Clearance Sale</div>
+              <div style={{ color:'#5a7090', fontSize:'0.85rem', marginBottom:'1rem' }}>Limited stock, huge savings</div>
+              <a href={WA} target="_blank" rel="noopener noreferrer" style={{ display:'inline-flex', alignItems:'center', gap:'0.35rem', color:'#f97316', fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:'0.85rem', textTransform:'uppercase', textDecoration:'none', letterSpacing:'0.06em' }}>
+                Shop Now <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </a>
+            </div>
+            <span style={{ fontSize:'3.5rem' }}>🏷️</span>
+          </div>
         </div>
       </div>
 
-      {/* SEARCH + FILTER */}
-      <div id="products-grid" style={{ maxWidth: '1280px', margin: '0 auto', padding: '3rem 1.5rem 1.5rem' }}>
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1.5rem' }}>
-          <div style={{ flex: 1, minWidth: '240px', position: 'relative' }}>
-            <svg style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: '#3a5070' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input
-              type="text"
-              placeholder="Search solutions..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="search-input"
-            />
+      {/* ── MAIN STORE BODY ── */}
+      <div id="store-body" style={{ maxWidth:'1280px', margin:'0 auto', padding:'3rem 1.5rem 5rem' }}>
+
+        {/* Search */}
+        <div className="search-wrap" style={{ position:'relative', marginBottom:'2rem' }}>
+          <svg style={{ position:'absolute', left:'1.1rem', top:'50%', transform:'translateY(-50%)', color:'#3a5070', pointerEvents:'none' }} width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" placeholder="Search products, components, services..." value={search}
+            onChange={e => setSearch(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)} />
+          {search && (
+            <button onClick={() => setSearch('')} style={{ position:'absolute', right:'1rem', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', color:'#5a7090', cursor:'pointer', fontSize:'1.2rem' }}>×</button>
+          )}
+        </div>
+
+        {/* Nav tabs */}
+        {!search && (
+          <div className="nav-tabs-scroll" style={{ marginBottom:'2rem' }}>
+            <div style={{ display:'flex', gap:'0.4rem', paddingBottom:'0.5rem', width:'max-content' }}>
+              {navCats.map(cat => (
+                <button key={cat.id} className={`nav-tab ${activeNav === cat.id ? 'active' : ''}`} onClick={() => setActiveNav(cat.id)}>
+                  <span>{cat.emoji}</span> {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="sort-select">
-            <option value="default">Sort: Default</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
+        )}
+
+        {/* Section title */}
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center', marginBottom:'1.5rem', flexWrap:'wrap', gap:'0.75rem' }}>
+          <h2 style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:800, fontSize:'1.5rem', textTransform:'uppercase', color:'#dde5f5', margin:0 }}>
+            {search ? `Search Results (${filtered.length})` : navCats.find(c => c.id === activeNav)?.label}
+          </h2>
+          <div style={{ display:'flex', gap:'0.5rem', flexWrap:'wrap' }}>
+            <a href={WA} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa" style={{ padding:'0.45rem 1rem', fontSize:'0.78rem' }}><WaIcon /> WhatsApp</a>
+            <a href={MAIL} className="s-btn s-btn-mail" style={{ padding:'0.45rem 1rem', fontSize:'0.78rem' }}><MailIcon /> Email</a>
+          </div>
         </div>
 
-        {/* Category pills */}
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '2.5rem' }}>
-          {categories.map(cat => (
-            <button key={cat.id} onClick={() => setActiveCategory(cat.id)} className={`cat-btn ${activeCategory === cat.id ? 'active' : ''}`}>
-              {cat.icon} {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Results count */}
-        <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.8rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#3a5070', marginBottom: '1.5rem' }}>
-          {filtered.length} solution{filtered.length !== 1 ? 's' : ''} found
-        </div>
-
-        {/* PRODUCTS GRID */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(290px,1fr))', gap: '1.25rem', marginBottom: '5rem' }}>
-          {filtered.map(product => (
-            <div key={product.id} className="product-card">
-              {/* Top accent */}
-              <div style={{ height: '3px', background: `linear-gradient(90deg,${product.color},transparent)` }} />
-
-              <div style={{ padding: '1.5rem', flex: 1, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {/* Icon + badge row */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div className="card-icon">{product.icon}</div>
-                  <span className="trust-badge" style={{ background: `${product.badgeColor}15`, color: product.badgeColor, border: `1px solid ${product.badgeColor}30` }}>
-                    {product.badge}
-                  </span>
-                </div>
-
-                {/* Name + description */}
-                <div style={{ flex: 1 }}>
-                  <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '1.2rem', color: '#dde5f5', margin: '0 0 0.5rem', textTransform: 'uppercase', lineHeight: 1.1 }}>{product.name}</h3>
-                  <p style={{ color: '#5a7090', fontSize: '0.85rem', lineHeight: 1.7, margin: 0 }}>{product.description}</p>
-                </div>
-
-                {/* Delivery */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#3a5070" strokeWidth="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: '0.78rem', color: '#3a5070', letterSpacing: '0.05em' }}>Delivery: {product.deliveryTime}</span>
-                </div>
-
-                {/* Price */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {product.price
-                    ? <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.3rem', color: '#dde5f5' }}>₦{product.price.toLocaleString()}</span>
-                    : <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1rem', color: '#06c2d6', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Request Quote</span>
-                  }
-                </div>
-
-                {/* CTAs */}
-                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                  {product.type === 'quote' ? (
-                    <>
-                      <a href={generalInquiryUrl()} target="_blank" rel="noopener noreferrer" className="store-btn store-btn-wa" style={{ flex: 1, justifyContent: 'center', fontSize: '0.78rem', padding: '0.55rem 0.75rem' }}>
-                        <WaIcon /> WhatsApp
-                      </a>
-                      <a href={MAIL} className="store-btn store-btn-mail" style={{ flex: 1, justifyContent: 'center', fontSize: '0.78rem', padding: '0.55rem 0.75rem' }}>
-                        <MailIcon /> Email
-                      </a>
-                    </>
-                  ) : (
-                    <>
-                      <a href={generalInquiryUrl()} target="_blank" rel="noopener noreferrer" className="store-btn store-btn-cyan" style={{ flex: 1, justifyContent: 'center', fontSize: '0.78rem', padding: '0.55rem 0.75rem' }}>
-                        Order Now
-                      </a>
-                      <a href={MAIL} className="store-btn store-btn-ghost" style={{ justifyContent: 'center', fontSize: '0.78rem', padding: '0.55rem 0.9rem' }}>
-                        <MailIcon />
-                      </a>
-                    </>
-                  )}
-                </div>
+        {/* Category grid */}
+        <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fill,minmax(220px,1fr))', gap:'1rem', marginBottom:'4rem' }}>
+          {filtered.map((cat, i) => (
+            <div key={i} className="cat-card" style={{ '--card-color': cat.color } as React.CSSProperties}
+              onClick={() => { window.open(WA, '_blank') }}
+              onMouseEnter={e => { const el = e.currentTarget as HTMLDivElement; el.style.borderColor = `${cat.color}40`; el.style.boxShadow = `0 16px 48px ${cat.color}15` }}
+              onMouseLeave={e => { const el = e.currentTarget as HTMLDivElement; el.style.borderColor = '#1a2d4a'; el.style.boxShadow = 'none' }}>
+              <div style={{ fontSize:'2rem', marginBottom:'0.75rem' }}>{cat.icon}</div>
+              <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:'1.05rem', color:'#dde5f5', textTransform:'uppercase', letterSpacing:'0.04em', marginBottom:'0.3rem' }}>{cat.name}</div>
+              <div style={{ color:'#5a7090', fontSize:'0.8rem', marginBottom:'0.9rem' }}>{cat.sub}</div>
+              <div style={{ display:'flex', alignItems:'center', gap:'0.3rem', color:cat.color, fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:'0.78rem', textTransform:'uppercase', letterSpacing:'0.06em' }}>
+                Enquire <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
               </div>
             </div>
           ))}
         </div>
 
-        {/* CTA SECTION */}
-        <section style={{ borderRadius: '20px', overflow: 'hidden', background: 'linear-gradient(135deg,#0f1829,#0d1424)', border: '1px solid #1a2d4a', position: 'relative', marginBottom: '3rem' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at 20% 50%,rgba(6,194,214,0.07),transparent 60%), radial-gradient(ellipse at 80% 50%,rgba(99,102,241,0.07),transparent 60%)' }} />
-          <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '3px', background: 'linear-gradient(90deg,#06c2d6,#6366f1)' }} />
-          <div style={{ position: 'relative', zIndex: 1, padding: '4rem 2rem', textAlign: 'center' }}>
-            <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 900, fontSize: 'clamp(2rem,4vw,3.5rem)', textTransform: 'uppercase', color: '#dde5f5', margin: '0 0 0.75rem', lineHeight: 1 }}>
-              Need a Custom ICT Solution?
+        {/* Trust badges */}
+        <div style={{ background:'#0d1424', border:'1px solid #1a2d4a', borderRadius:'16px', padding:'1.5rem 2rem', display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))', gap:'1.5rem', marginBottom:'3rem' }}>
+          {[
+            { icon:'🚚', title:'Fast Delivery', sub:'Lagos same day' },
+            { icon:'✅', title:'Quality Assured', sub:'Every item tested' },
+            { icon:'🔁', title:'Easy Returns', sub:'Hassle-free process' },
+            { icon:'🔒', title:'Secure Payment', sub:'Bank & transfer' },
+            { icon:'💬', title:'24/7 Support', sub:'WhatsApp & email' },
+          ].map(b => (
+            <div key={b.title} style={{ display:'flex', gap:'0.75rem', alignItems:'flex-start' }}>
+              <span style={{ fontSize:'1.4rem', flexShrink:0 }}>{b.icon}</span>
+              <div>
+                <div style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:700, fontSize:'0.9rem', color:'#dde5f5', textTransform:'uppercase', letterSpacing:'0.05em' }}>{b.title}</div>
+                <div style={{ color:'#5a7090', fontSize:'0.78rem' }}>{b.sub}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Bottom CTA */}
+        <div style={{ borderRadius:'20px', overflow:'hidden', background:'linear-gradient(135deg,#0f1829,#0d1424)', border:'1px solid #1a2d4a', position:'relative' }}>
+          <div style={{ position:'absolute', inset:0, background:'radial-gradient(ellipse at 20% 50%,rgba(6,194,214,0.07),transparent 55%), radial-gradient(ellipse at 80% 50%,rgba(99,102,241,0.07),transparent 55%)' }} />
+          <div style={{ position:'absolute', top:0, left:0, right:0, height:'3px', background:'linear-gradient(90deg,#06c2d6,#6366f1)' }} />
+          <div style={{ position:'relative', zIndex:1, padding:'4rem 2rem', textAlign:'center' }}>
+            <h2 style={{ fontFamily:"'Barlow Condensed',sans-serif", fontWeight:900, fontSize:'clamp(2rem,4vw,3.5rem)', textTransform:'uppercase', color:'#dde5f5', margin:'0 0 0.75rem', lineHeight:1 }}>
+              Can't Find What You Need?
             </h2>
-            <p style={{ color: '#5a7090', margin: '0 auto 2.5rem', fontSize: '1rem', maxWidth: '500px', lineHeight: 1.8 }}>
-              Tell us what your business needs and our team will recommend the right digital solution — built specifically for you.
+            <p style={{ color:'#5a7090', margin:'0 auto 2.5rem', fontSize:'1rem', maxWidth:'480px', lineHeight:1.8 }}>
+              We source any ICT product or build any solution you need. Tell us exactly what you're looking for and we'll handle the rest.
             </p>
-            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-              <a href={MAIL} className="store-btn store-btn-mail" style={{ fontSize: '0.95rem', padding: '0.85rem 2rem' }}>
-                <MailIcon /> Request a Quote
+            <div style={{ display:'flex', gap:'1rem', justifyContent:'center', flexWrap:'wrap' }}>
+              <a href={WA} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa" style={{ fontSize:'0.95rem', padding:'0.85rem 2rem' }}>
+                <WaIcon /> Chat on WhatsApp
               </a>
-              <a href={generalInquiryUrl()} target="_blank" rel="noopener noreferrer" className="store-btn store-btn-wa" style={{ fontSize: '0.95rem', padding: '0.85rem 2rem' }}>
-                <WaIcon /> Talk to an Expert
+              <a href={MAIL} className="s-btn s-btn-mail" style={{ fontSize:'0.95rem', padding:'0.85rem 2rem' }}>
+                <MailIcon /> Send an Email
               </a>
             </div>
           </div>
-        </section>
+        </div>
       </div>
+
+      <style>{`
+        @keyframes float0 { from { transform: translateY(0px) rotate(-3deg); } to { transform: translateY(-12px) rotate(3deg); } }
+        @keyframes float1 { from { transform: translateY(0px) rotate(2deg); } to { transform: translateY(-16px) rotate(-2deg); } }
+        @keyframes float2 { from { transform: translateY(0px) rotate(-1deg); } to { transform: translateY(-10px) rotate(4deg); } }
+      `}</style>
     </div>
   )
 }

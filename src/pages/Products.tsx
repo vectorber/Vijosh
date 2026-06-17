@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { generalInquiryUrl } from '../lib/whatsapp'
+import { supabase } from '../lib/supabase'
 
 const MAIL = 'mailto:Vijoshconsults@gmail.com'
 const WA = generalInquiryUrl()
@@ -8,16 +9,36 @@ const WaIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="curre
 const MailIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
 const CartIcon = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
 
-// ─── CAROUSEL DEALS ───────────────────────────────────────────────────────────
-const deals = [
-  { id:1, name:'Intel Core i9-13900K Processor', tag:'🔥 Best Deal', price:'₦285,000', old:'₦340,000', discount:'-16%', color:'#06c2d6', emoji:'🖥️' },
-  { id:2, name:'ASUS ROG 27" Gaming Monitor 165Hz', tag:'⚡ Flash Sale', price:'₦195,000', old:'₦240,000', discount:'-19%', color:'#a855f7', emoji:'🖥️' },
-  { id:3, name:'Ubiquiti UniFi 24-Port PoE Switch', tag:'🏷️ Hot Deal', price:'₦420,000', old:'₦510,000', discount:'-18%', color:'#22c55e', emoji:'🔌' },
-  { id:4, name:'Hikvision 8-Camera CCTV Kit', tag:'🔒 Security Deal', price:'₦185,000', old:'₦220,000', discount:'-16%', color:'#f97316', emoji:'📷' },
-  { id:5, name:'APC 1500VA Smart UPS', tag:'⚡ Power Deal', price:'₦155,000', old:'₦190,000', discount:'-18%', color:'#06c2d6', emoji:'🔋' },
-  { id:6, name:'Samsung 970 EVO 1TB NVMe SSD', tag:'💾 Storage Deal', price:'₦78,000', old:'₦95,000', discount:'-18%', color:'#a855f7', emoji:'💾' },
-  { id:7, name:'Logitech MX Master 3 Mouse', tag:'🖱️ New Arrival', price:'₦42,000', old:'₦52,000', discount:'-19%', color:'#22c55e', emoji:'🖱️' },
-  { id:8, name:'HP LaserJet Pro M404dn Printer', tag:'🖨️ Office Deal', price:'₦145,000', old:'₦175,000', discount:'-17%', color:'#f97316', emoji:'🖨️' },
+// ─── LIVE PRODUCT TYPE (from Supabase) ────────────────────────────────────────
+// Matches: public.products table schema exactly
+type ProductCategory = 'gaming' | 'business' | 'workstation' | 'budget'
+
+interface DbProduct {
+  id: number
+  name: string
+  category: ProductCategory
+  price: number
+  short_description: string
+  description: string
+  image_url: string
+  badge: string | null
+  in_stock: boolean | null
+  specs: Record<string, string> | null
+  created_at: string | null
+}
+
+const FALLBACK_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0f1829"/><text x="50%" y="50%" font-family="sans-serif" font-size="16" fill="#3a5070" text-anchor="middle" dominant-baseline="middle">No Image</text></svg>`
+)
+
+const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
+
+// ─── REAL PRODUCT CATEGORIES (match products_category_check constraint) ──────
+const realCategories: { id: ProductCategory; label: string; emoji: string; color: string; blurb: string }[] = [
+  { id:'gaming', label:'Gaming', emoji:'🎮', color:'#f97316', blurb:'Built to dominate' },
+  { id:'business', label:'Business', emoji:'💼', color:'#06c2d6', blurb:'Reliable & professional' },
+  { id:'workstation', label:'Workstation', emoji:'🖥️', color:'#a855f7', blurb:'Pro-grade performance' },
+  { id:'budget', label:'Budget', emoji:'💸', color:'#22c55e', blurb:'Great value picks' },
 ]
 
 // ─── ALL NAV CATEGORIES ───────────────────────────────────────────────────────
@@ -182,26 +203,51 @@ const categoryGrids: Record<string, { name: string; icon: string; sub: string; c
   ],
 }
 
-function Carousel() {
+const CARD_COLORS = ['#06c2d6', '#a855f7', '#22c55e', '#f97316']
+
+// ─── LIVE PRODUCTS CAROUSEL (Supabase) ────────────────────────────────────────
+function LiveProductsCarousel() {
+  const [products, setProducts] = useState<DbProduct[]>([])
+  const [loading, setLoading] = useState(true)
+  const [errored, setErrored] = useState(false)
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
   useEffect(() => {
-    if (!paused) {
-      timerRef.current = setInterval(() => setCurrent(c => (c + 1) % deals.length), 3000)
+    let active = true
+    async function load() {
+      setLoading(true)
+      setErrored(false)
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (!active) return
+      if (error) {
+        setErrored(true)
+        setProducts([])
+      } else {
+        setProducts(data || [])
+      }
+      setLoading(false)
+    }
+    load()
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    if (!paused && products.length > 1) {
+      timerRef.current = setInterval(() => setCurrent(c => (c + 1) % products.length), 3000)
     }
     return () => { if (timerRef.current) clearInterval(timerRef.current) }
-  }, [paused])
+  }, [paused, products.length])
 
-  const prev = () => { setCurrent(c => (c - 1 + deals.length) % deals.length) }
-  const next = () => { setCurrent(c => (c + 1) % deals.length) }
+  const prev = () => setCurrent(c => (c - 1 + products.length) % products.length)
+  const next = () => setCurrent(c => (c + 1) % products.length)
 
-  const visible = [
-    deals[(current) % deals.length],
-    deals[(current + 1) % deals.length],
-    deals[(current + 2) % deals.length],
-  ]
+  const visibleCount = Math.min(3, products.length)
+  const visible = Array.from({ length: visibleCount }, (_, i) => products[(current + i) % products.length])
 
   return (
     <section style={{ background: '#0a0e1a', borderBottom: '1px solid #1a2d4a', padding: '2.5rem 1.5rem' }}
@@ -210,58 +256,228 @@ function Carousel() {
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <span style={{ fontSize: '1.2rem' }}>🔥</span>
-            <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '1.6rem', textTransform: 'uppercase', color: '#dde5f5', margin: 0 }}>Best Deals</h2>
-            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#f97316', background: 'rgba(249,115,22,0.12)', border: '1px solid rgba(249,115,22,0.25)', padding: '0.2rem 0.6rem', borderRadius: '999px' }}>Limited Time</span>
+            <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '1.6rem', textTransform: 'uppercase', color: '#dde5f5', margin: 0 }}>Latest Products</h2>
+            <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 600, fontSize: '0.7rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: '#06c2d6', background: 'rgba(6,194,214,0.12)', border: '1px solid rgba(6,194,214,0.25)', padding: '0.2rem 0.6rem', borderRadius: '999px' }}>Live</span>
           </div>
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
-            <button onClick={prev} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
-            <button onClick={next} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
-          {visible.map((deal, i) => (
-            <div key={`${deal.id}-${i}`} style={{ background: 'linear-gradient(135deg,#0f1829,#131f35)', border: `1px solid ${deal.color}25`, borderRadius: '16px', padding: '1.5rem', position: 'relative', overflow: 'hidden', transition: 'all 0.3s ease', cursor: 'pointer' }}
-              onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = `0 16px 48px ${deal.color}20` }}
-              onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none' }}>
-              <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg,${deal.color},transparent)` }} />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                <span style={{ fontSize: '2.5rem' }}>{deal.emoji}</span>
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
-                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: deal.color, background: `${deal.color}12`, border: `1px solid ${deal.color}30`, padding: '0.2rem 0.6rem', borderRadius: '999px' }}>{deal.tag}</span>
-                  <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 800, fontSize: '0.85rem', color: '#22c55e', background: 'rgba(34,197,94,0.1)', padding: '0.15rem 0.5rem', borderRadius: '999px' }}>{deal.discount}</span>
-                </div>
-              </div>
-              <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1.05rem', color: '#dde5f5', margin: '0 0 0.75rem', lineHeight: 1.3 }}>{deal.name}</h3>
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '1rem' }}>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.3rem', color: deal.color }}>{deal.price}</span>
-                <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: '0.82rem', color: '#3a5070', textDecoration: 'line-through' }}>{deal.old}</span>
-              </div>
-              <a href={WA} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.55rem 1rem', borderRadius: '999px', background: `linear-gradient(135deg,${deal.color},${deal.color}99)`, color: 'white', fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.82rem', letterSpacing: '0.06em', textTransform: 'uppercase', textDecoration: 'none', transition: 'all 0.2s' }}
-                onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
-                onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}>
-                <CartIcon /> Order Now
-              </a>
+          {products.length > 0 && (
+            <div style={{ display: 'flex', gap: '0.5rem' }}>
+              <button onClick={prev} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <button onClick={next} style={{ width: 36, height: 36, borderRadius: '50%', background: '#0f1829', border: '1px solid #1a2d4a', color: '#dde5f5', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', transition: 'all 0.2s' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = '#06c2d6'; e.currentTarget.style.color = '#06c2d6' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = '#1a2d4a'; e.currentTarget.style.color = '#dde5f5' }}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
             </div>
-          ))}
+          )}
         </div>
 
-        {/* Dots */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '1.25rem' }}>
-          {deals.map((_, i) => (
-            <button key={i} onClick={() => setCurrent(i)} style={{ width: i === current ? 24 : 8, height: 8, borderRadius: '999px', background: i === current ? '#06c2d6' : '#1a2d4a', border: 'none', cursor: 'pointer', transition: 'all 0.3s ease', padding: 0 }} />
+        {/* LOADING SKELETONS */}
+        {loading && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+            {[0, 1, 2].map(i => (
+              <div key={i} style={{ background: 'linear-gradient(135deg,#0f1829,#131f35)', border: '1px solid #1a2d4a', borderRadius: '16px', padding: '1.5rem', height: '220px' }}>
+                <div style={{ width: '60%', height: '14px', borderRadius: '4px', background: '#1a2d4a', marginBottom: '1rem', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                <div style={{ width: '85%', height: '20px', borderRadius: '4px', background: '#1a2d4a', marginBottom: '0.75rem', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                <div style={{ width: '40%', height: '24px', borderRadius: '4px', background: '#1a2d4a', marginBottom: '1.5rem', animation: 'pulse 1.5s ease-in-out infinite' }} />
+                <div style={{ width: '100%', height: '36px', borderRadius: '999px', background: '#1a2d4a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* ERROR STATE */}
+        {!loading && errored && (
+          <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#5a7090' }}>
+            <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>⚠️</div>
+            <p style={{ margin: 0, fontSize: '0.95rem' }}>Couldn't reach the product database right now. Please refresh, or reach us directly below.</p>
+          </div>
+        )}
+
+        {/* EMPTY STATE */}
+        {!loading && !errored && products.length === 0 && (
+          <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#5a7090' }}>
+            <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>📦</div>
+            <p style={{ margin: 0, fontSize: '0.95rem' }}>No products added yet. Check back soon, or ask us directly below.</p>
+          </div>
+        )}
+
+        {/* PRODUCT CARDS */}
+        {!loading && !errored && products.length > 0 && (
+          <>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1rem' }}>
+              {visible.map((p, i) => {
+                const color = CARD_COLORS[i % CARD_COLORS.length]
+                const outOfStock = p.in_stock === false
+                return (
+                  <div key={`${p.id}-${i}`} style={{ background: 'linear-gradient(135deg,#0f1829,#131f35)', border: `1px solid ${color}25`, borderRadius: '16px', padding: '1.5rem', position: 'relative', overflow: 'hidden', transition: 'all 0.3s ease', cursor: 'pointer', opacity: outOfStock ? 0.6 : 1 }}
+                    onMouseEnter={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(-4px)'; (e.currentTarget as HTMLDivElement).style.boxShadow = `0 16px 48px ${color}20` }}
+                    onMouseLeave={e => { (e.currentTarget as HTMLDivElement).style.transform = 'translateY(0)'; (e.currentTarget as HTMLDivElement).style.boxShadow = 'none' }}>
+                    <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '2px', background: `linear-gradient(90deg,${color},transparent)` }} />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                      <img
+                        src={p.image_url}
+                        onError={e => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
+                        alt={p.name}
+                        style={{ width: 64, height: 64, borderRadius: '10px', objectFit: 'cover', background: '#1a2d4a' }}
+                      />
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.25rem' }}>
+                        {p.badge && (
+                          <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color, background: `${color}12`, border: `1px solid ${color}30`, padding: '0.2rem 0.6rem', borderRadius: '999px' }}>{p.badge}</span>
+                        )}
+                        {outOfStock && (
+                          <span style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.7rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#f87171', background: 'rgba(248,113,113,0.1)', border: '1px solid rgba(248,113,113,0.3)', padding: '0.2rem 0.6rem', borderRadius: '999px' }}>Out of Stock</span>
+                        )}
+                      </div>
+                    </div>
+                    <h3 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '1.05rem', color: '#dde5f5', margin: '0 0 0.4rem', lineHeight: 1.3 }}>{p.name}</h3>
+                    {p.short_description && (
+                      <p style={{ color: '#5a7090', fontSize: '0.82rem', margin: '0 0 0.75rem', lineHeight: 1.5 }}>{p.short_description}</p>
+                    )}
+                    <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginBottom: '1rem' }}>
+                      <span style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 700, fontSize: '1.3rem', color }}>{naira(p.price)}</span>
+                    </div>
+                    <a href={outOfStock ? undefined : WA} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.4rem', padding: '0.55rem 1rem', borderRadius: '999px', background: outOfStock ? '#1a2d4a' : `linear-gradient(135deg,${color},${color}99)`, color: outOfStock ? '#5a7090' : 'white', fontFamily: "'Barlow Condensed', sans-serif", fontWeight: 700, fontSize: '0.82rem', letterSpacing: '0.06em', textTransform: 'uppercase', textDecoration: 'none', transition: 'all 0.2s', cursor: outOfStock ? 'not-allowed' : 'pointer', pointerEvents: outOfStock ? 'none' : 'auto' }}
+                      onMouseEnter={e => { if (!outOfStock) (e.currentTarget as HTMLAnchorElement).style.opacity = '0.85' }}
+                      onMouseLeave={e => { if (!outOfStock) (e.currentTarget as HTMLAnchorElement).style.opacity = '1' }}>
+                      <CartIcon /> {outOfStock ? 'Out of Stock' : 'Order Now'}
+                    </a>
+                  </div>
+                )
+              })}
+            </div>
+
+            {products.length > 1 && (
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '1.25rem' }}>
+                {products.map((_, i) => (
+                  <button key={i} onClick={() => setCurrent(i)} style={{ width: i === current ? 24 : 8, height: 8, borderRadius: '999px', background: i === current ? '#06c2d6' : '#1a2d4a', border: 'none', cursor: 'pointer', transition: 'all 0.3s ease', padding: 0 }} />
+                ))}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+      <style>{`@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.4; } }`}</style>
+    </section>
+  )
+}
+
+// ─── SHOP BY CATEGORY (real Supabase categories) ──────────────────────────────
+function ShopByCategory() {
+  const [products, setProducts] = useState<DbProduct[]>([])
+  const [loading, setLoading] = useState(true)
+  const [errored, setErrored] = useState(false)
+  const [activeCat, setActiveCat] = useState<ProductCategory>('gaming')
+
+  useEffect(() => {
+    let active = true
+    async function load() {
+      setLoading(true)
+      setErrored(false)
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .order('created_at', { ascending: false })
+      if (!active) return
+      if (error) {
+        setErrored(true)
+        setProducts([])
+      } else {
+        setProducts(data || [])
+      }
+      setLoading(false)
+    }
+    load()
+    return () => { active = false }
+  }, [])
+
+  const catMeta = realCategories.find(c => c.id === activeCat)!
+  const catProducts = products.filter(p => p.category === activeCat)
+
+  return (
+    <div style={{ marginBottom: '4rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+        <h2 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 800, fontSize: '1.5rem', textTransform: 'uppercase', color: '#dde5f5', margin: 0 }}>Shop by Category</h2>
+      </div>
+
+      <div className="nav-tabs-scroll" style={{ marginBottom: '1.5rem' }}>
+        <div style={{ display: 'flex', gap: '0.4rem', paddingBottom: '0.5rem', width: 'max-content' }}>
+          {realCategories.map(cat => (
+            <button key={cat.id} className={`nav-tab ${activeCat === cat.id ? 'active' : ''}`} onClick={() => setActiveCat(cat.id)}>
+              <span>{cat.emoji}</span> {cat.label}
+            </button>
           ))}
         </div>
       </div>
-    </section>
+
+      {loading && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: '1rem' }}>
+          {[0, 1, 2, 3].map(i => (
+            <div key={i} style={{ background: '#0f1829', border: '1px solid #1a2d4a', borderRadius: '14px', padding: '1.25rem', height: '180px' }}>
+              <div style={{ width: '50%', height: '12px', borderRadius: '4px', background: '#1a2d4a', marginBottom: '1rem', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              <div style={{ width: '80%', height: '18px', borderRadius: '4px', background: '#1a2d4a', marginBottom: '0.75rem', animation: 'pulse 1.5s ease-in-out infinite' }} />
+              <div style={{ width: '35%', height: '20px', borderRadius: '4px', background: '#1a2d4a', animation: 'pulse 1.5s ease-in-out infinite' }} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {!loading && errored && (
+        <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#5a7090', background: '#0d1424', border: '1px solid #1a2d4a', borderRadius: '16px' }}>
+          <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>⚠️</div>
+          <p style={{ margin: 0, fontSize: '0.95rem' }}>Couldn't reach the product database right now. Please refresh, or reach us directly below.</p>
+        </div>
+      )}
+
+      {!loading && !errored && catProducts.length === 0 && (
+        <div style={{ textAlign: 'center', padding: '3rem 1.5rem', background: '#0d1424', border: '1px solid #1a2d4a', borderRadius: '16px' }}>
+          <div style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>{catMeta.emoji}</div>
+          <h3 style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: '1.1rem', color: '#dde5f5', margin: '0 0 0.5rem', textTransform: 'uppercase' }}>None yet in {catMeta.label}</h3>
+          <p style={{ color: '#5a7090', fontSize: '0.9rem', margin: '0 0 1.25rem' }}>Tell us what you're looking for and we'll source it for you.</p>
+          <a href={WA} target="_blank" rel="noopener noreferrer" className="s-btn s-btn-wa" style={{ display: 'inline-flex' }}>
+            <WaIcon /> Ask Us
+          </a>
+        </div>
+      )}
+
+      {!loading && !errored && catProducts.length > 0 && (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(220px,1fr))', gap: '1rem' }}>
+          {catProducts.map(p => {
+            const outOfStock = p.in_stock === false
+            return (
+              <div key={p.id} className="cat-card" style={{ '--card-color': catMeta.color, opacity: outOfStock ? 0.6 : 1 } as React.CSSProperties}>
+                <img
+                  src={p.image_url}
+                  onError={e => { (e.currentTarget as HTMLImageElement).src = FALLBACK_IMG }}
+                  alt={p.name}
+                  style={{ width: '100%', height: 110, objectFit: 'cover', borderRadius: '10px', marginBottom: '0.9rem', background: '#1a2d4a' }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem', marginBottom: '0.3rem' }}>
+                  <div style={{ fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: '1rem', color: '#dde5f5', lineHeight: 1.3 }}>{p.name}</div>
+                  {p.badge && !outOfStock && (
+                    <span style={{ flexShrink: 0, fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: '0.62rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: catMeta.color, background: `${catMeta.color}12`, border: `1px solid ${catMeta.color}30`, padding: '0.15rem 0.5rem', borderRadius: '999px' }}>{p.badge}</span>
+                  )}
+                </div>
+                <div style={{ color: '#5a7090', fontSize: '0.8rem', marginBottom: '0.75rem' }}>{p.short_description}</div>
+                <div style={{ fontFamily: "'JetBrains Mono',monospace", fontWeight: 700, fontSize: '1.05rem', color: catMeta.color, marginBottom: '0.9rem' }}>{naira(p.price)}</div>
+                {outOfStock ? (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: '#5a7090', fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
+                    Out of Stock
+                  </div>
+                ) : (
+                  <a href={WA} target="_blank" rel="noopener noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', color: catMeta.color, fontFamily: "'Barlow Condensed',sans-serif", fontWeight: 700, fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.06em', textDecoration: 'none' }}>
+                    Order Now <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </a>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -354,8 +570,8 @@ export default function Products() {
         </div>
       </section>
 
-      {/* ── CAROUSEL ── */}
-      <Carousel />
+      {/* ── LIVE PRODUCTS CAROUSEL (replaces static "Best Deals") ── */}
+      <LiveProductsCarousel />
 
       {/* ── PROMO BANNERS ── */}
       <div style={{ maxWidth:'1280px', margin:'0 auto', padding:'2.5rem 1.5rem 0' }}>
@@ -397,6 +613,11 @@ export default function Products() {
             <button onClick={() => setSearch('')} style={{ position:'absolute', right:'1rem', top:'50%', transform:'translateY(-50%)', background:'none', border:'none', color:'#5a7090', cursor:'pointer', fontSize:'1.2rem' }}>×</button>
           )}
         </div>
+
+        {/* ── SHOP BY CATEGORY (real Supabase products) ── */}
+        <ShopByCategory />
+
+        <div style={{ height: '1px', background: '#1a2d4a', margin: '0 0 3rem' }} />
 
         {/* Nav tabs */}
         {!search && (

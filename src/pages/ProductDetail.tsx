@@ -3,7 +3,7 @@ import products from '../data/products'
 import { productOrderUrl, serviceInquiryUrl } from '../lib/whatsapp'
 
 const categoryColors: Record<string, string> = {
-  gaming: '#f97316', business: '#06c2d6', workstation: '#8b5cf6', budget: '#22c55e',
+  gaming: '#FDB94E', business: '#1657FF', workstation: '#20E3B2', budget: '#1657FF',
 }
 
 const WaIcon = () => (
@@ -28,7 +28,7 @@ export default function ProductDetail() {
     )
   }
 
-  const color = categoryColors[product.category] || '#06c2d6'
+  const color = categoryColors[product.category] || '#1657FF'
 
   return (
     <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '2.5rem 1.5rem 5rem' }}>

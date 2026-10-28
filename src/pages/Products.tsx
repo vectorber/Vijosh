@@ -35,10 +35,10 @@ const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`
 
 // ─── REAL PRODUCT CATEGORIES (match products_category_check constraint) ──────
 const realCategories: { id: ProductCategory; label: string; emoji: string; color: string; blurb: string }[] = [
-  { id:'gaming', label:'Gaming', emoji:'🎮', color:'#f97316', blurb:'Built to dominate' },
-  { id:'business', label:'Business', emoji:'💼', color:'#06c2d6', blurb:'Reliable & professional' },
-  { id:'workstation', label:'Workstation', emoji:'🖥️', color:'#a855f7', blurb:'Pro-grade performance' },
-  { id:'budget', label:'Budget', emoji:'💸', color:'#22c55e', blurb:'Great value picks' },
+  { id:'gaming', label:'Gaming', emoji:'🎮', color:'#FDB94E', blurb:'Built to dominate' },
+  { id:'business', label:'Business', emoji:'💼', color:'#1657FF', blurb:'Reliable & professional' },
+  { id:'workstation', label:'Workstation', emoji:'🖥️', color:'#20E3B2', blurb:'Pro-grade performance' },
+  { id:'budget', label:'Budget', emoji:'💸', color:'#1657FF', blurb:'Great value picks' },
 ]
 
 // ─── ALL NAV CATEGORIES ───────────────────────────────────────────────────────

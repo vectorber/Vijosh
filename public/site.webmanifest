@@ -1,19 +1,12 @@
 {
-  "name": "Vijosh Tech Consults",
-  "short_name": "Vijosh Tech",
+  "name": "Vijosh Tech Consults — We build to keep you online.",
+  "short_name": "VIJOSH",
   "icons": [
-    {
-      "src": "/android-chrome-192x192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "/favicon-512x512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
+    { "src": "/android-chrome-192x192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/android-chrome-512x512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ],
-  "theme_color": "#000000",
-  "background_color": "#000000",
+  "theme_color": "#0A1931",
+  "background_color": "#0A1931",
   "display": "standalone"
 }

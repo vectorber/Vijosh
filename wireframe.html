@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vijosh Tech Consults — Interactive Wireframe</title>
+<style>
+  :root {
+    --canvas: #E9EDF3;
+    --page: #FFFFFF;
+    --surface: #F4F6F9;
+    --surface-2: #ECEFF4;
+    --ink: #162033;
+    --ink-2: #4B5870;
+    --muted: #76839B;
+    --line: #CBD3E1;
+    --line-strong: #9AA6BC;
+    --accent: #162033;
+    --accent-soft: #E5E9F1;
+    --accent-ink: #FFFFFF;
+    --wa: #162033;
+    --wa-soft: #E5E9F1;
+    --badge-bg: #162033;
+    --badge-ink: #FFFFFF;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  /* Optional hint of brand colors toggle */
+  body.tinted {
+    --canvas: #06122B;
+    --page: #0B1936;
+    --surface: #102348;
+    --surface-2: #152D5B;
+    --ink: #F2F7FF;
+    --ink-2: #B0C3E4;
+    --muted: #748BB5;
+    --line: rgba(130, 170, 255, 0.22);
+    --line-strong: rgba(130, 170, 255, 0.42);
+    --accent: #2D5BFF;
+    --accent-soft: rgba(45, 91, 255, 0.16);
+    --accent-ink: #FFFFFF;
+    --wa: #2EE6A6;
+    --wa-soft: rgba(46, 230, 166, 0.14);
+    --badge-bg: rgba(255, 169, 64, 0.16);
+    --badge-ink: #FFA940;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: var(--sans);
+    background: var(--canvas);
+    color: var(--ink);
+    line-height: 1.5;
+    padding-bottom: 48px;
+    transition: background .25s ease, color .25s ease;
+  }
+
+  /* Top Wireframe Review Toolbar */
+  .wf-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    background: #111827;
+    color: #F9FAFB;
+    border-bottom: 1px solid #374151;
+    padding: 10px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .wf-toolbar .left { display: flex; align-items: center; gap: 10px; }
+  .wf-pill {
+    background: #1F2937;
+    border: 1px solid #4B5563;
+    color: #D1D5DB;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    letter-spacing: .04em;
+  }
+  .wf-controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .wf-btn {
+    background: #1F2937;
+    color: #E5E7EB;
+    border: 1px solid #4B5563;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .wf-btn:hover { background: #374151; }
+  .wf-btn.active { background: #F9FAFB; color: #111827; border-color: #F9FAFB; font-weight: 700; }
+
+  /* Preview frame */
+  .stage {
+    padding: 20px 16px 0;
+    display: flex;
+    justify-content: center;
+  }
+  .frame {
+    width: 100%;
+    max-width: 1180px;
+    background: var(--page);
+    border: 2px solid var(--line-strong);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    transition: max-width .3s ease, background .25s ease;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, .12);
+  }
+  .frame.tablet { max-width: 768px; }
+  .frame.mobile { max-width: 390px; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .frame.mobile .wrap { padding: 0 18px; }
+
+  /* Section annotation label */
+  .sec-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .new-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--badge-ink);
+    background: var(--badge-bg);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  /* Nav */
+  .nav {
+    border-bottom: 1.5px solid var(--line);
+    background: var(--page);
+    position: relative;
+    z-index: 20;
+  }
+  .nav .wrap {
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .brand-box {
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--ink);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    background: var(--surface);
+  }
+  body.tinted .brand-box {
+    border-color: #2EE6A6;
+    background: rgba(45, 91, 255, .18);
+  }
+  .nav-links { display: flex; align-items: center; gap: 20px; }
+  .nav-links a {
+    color: var(--ink-2);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .nav-links a:hover { color: var(--ink); }
+  .nav-mobile-actions { display: none; gap: 8px; align-items: center; }
+  .burger {
+    width: 38px;
+    height: 36px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: grid;
+    place-items: center;
+  }
+  .mobile-drawer {
+    display: none;
+    border-top: 1px dashed var(--line);
+    background: var(--surface);
+    padding: 14px 18px 18px;
+  }
+  .mobile-drawer.open { display: grid; gap: 10px; }
+  .mobile-drawer a {
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 18px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1.5px solid var(--ink);
+    color: var(--ink);
+    background: transparent;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn-wa {
+    background: var(--wa);
+    border-color: var(--wa);
+    color: #062118;
+  }
+  body:not(.tinted) .btn-wa { color: #FFFFFF; }
+  .btn-sm { padding: 7px 13px; font-size: 12px; border-radius: 7px; }
+  .btn-ghost {
+    border-color: var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* Placeholder image box with crisp X cross */
+  .ph-img {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background:
+      linear-gradient(to top right, transparent calc(50% - 0.8px), var(--line) 50%, transparent calc(50% + 0.8px)),
+      linear-gradient(to bottom right, transparent calc(50% - 0.8px), var(--line) 50%, transparent calc(50% + 0.8px)),
+      var(--surface-2);
+    border-bottom: 1.5px solid var(--line);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    padding: 12px;
+    text-align: center;
+  }
+  .ph-img span {
+    background: var(--page);
+    border: 1px dashed var(--line-strong);
+    padding: 4px 9px;
+    border-radius: 4px;
+  }
+  .ph-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--page);
+    border: 1px solid var(--line-strong);
+    color: var(--ink);
+  }
+
+  /* Sections */
+  section { padding: 56px 0; border-bottom: 1.5px solid var(--line); }
+  .alt-bg { background: var(--surface); }
+  .sec-head { margin-bottom: 28px; }
+  .sec-head-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+  h1 { font-size: clamp(32px, 4.4vw, 52px); line-height: 1.05; letter-spacing: -.025em; margin: 14px 0; }
+  h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.15; letter-spacing: -.02em; }
+  h3 { font-size: 16px; line-height: 1.3; }
+  .lead { color: var(--ink-2); font-size: 15px; max-width: 500px; }
+
+  /* Hero */
+  .hero { padding: 58px 0 54px; }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    gap: 40px;
+    align-items: center;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-2);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--wa);
+  }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 18px; }
+  .trust-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--ink-2);
+    font-family: var(--mono);
+  }
+
+  /* Hero Summary Card */
+  .hero-card {
+    border: 2px solid var(--line-strong);
+    border-radius: 14px;
+    padding: 22px;
+    background: var(--surface);
+  }
+  .hc-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px dashed var(--line-strong);
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+  }
+  .hc-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--line);
+  }
+  .hc-row:last-of-type { border-bottom: none; }
+  .hc-bar {
+    width: 4px;
+    height: 30px;
+    border-radius: 2px;
+    background: var(--line-strong);
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  body.tinted .hc-bar.b { background: #5B8CFF; }
+  body.tinted .hc-bar.m { background: #2EE6A6; }
+  body.tinted .hc-bar.o { background: #FFA940; }
+  .hc-row b { font-size: 14px; display: block; }
+  .hc-row small { color: var(--ink-2); font-size: 12px; }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .stat {
+    border: 1.5px solid var(--line);
+    background: var(--page);
+    border-radius: 9px;
+    padding: 10px 6px;
+    text-align: center;
+  }
+  .stat b { display: block; font-size: 16px; }
+  .stat span { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+
+  /* Client logos strip */
+  .logos-sec { padding: 28px 0; background: var(--surface); }
+  .logos-label {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+  .logos-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+  .logo-slot {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 8px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--page);
+  }
+
+  /* Slim capabilities bar */
+  .cap-bar {
+    padding: 13px 16px;
+    border-bottom: 1.5px solid var(--line);
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    background: var(--page);
+  }
+
+  /* Services 4x2 */
+  .svc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .svc-card {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 18px;
+    background: var(--page);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .svc-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .icon-box {
+    width: 38px;
+    height: 38px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 9px;
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .icon-box svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .sel-pill {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 7px;
+    border-radius: 99px;
+    background: var(--badge-bg);
+    color: var(--badge-ink);
+    white-space: nowrap;
+  }
+  .svc-card p { font-size: 13px; color: var(--ink-2); flex: 1; }
+  .card-link {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+    margin-top: 4px;
+  }
+  body.tinted .card-link { color: #2EE6A6; }
+
+  /* Products */
+  .prod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .prod-card {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--page);
+    display: flex;
+    flex-direction: column;
+  }
+  .prod-body { padding: 16px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .prod-spec { font-size: 12px; color: var(--ink-2); }
+  .warranty {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .prod-foot {
+    margin-top: auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .price { font-size: 17px; font-weight: 800; }
+  .ask-bar {
+    margin-top: 18px;
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 10px;
+    padding: 14px 18px;
+    background: var(--page);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 13px;
+  }
+
+  /* Process */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .step {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    background: var(--surface);
+  }
+  .step-num {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  body.tinted .step-num { color: #2EE6A6; }
+  .step p { font-size: 13px; color: var(--ink-2); margin-top: 6px; }
+  .step-arrow { align-self: center; font-family: var(--mono); font-size: 20px; color: var(--muted); }
+
+  /* Reviews */
+  .rev-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .rev-card {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+    background: var(--page);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .stars { font-size: 13px; letter-spacing: 2px; color: var(--ink); }
+  body.tinted .stars { color: #FFA940; }
+  .rev-card p { font-size: 13.5px; color: var(--ink); flex: 1; }
+  .who {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px dashed var(--line);
+    padding-top: 8px;
+  }
+  .g-badge {
+    border: 1.5px solid var(--line-strong);
+    background: var(--page);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  /* FAQ Accordion */
+  .faq-wrap { max-width: 780px; }
+  .faq-item {
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--page);
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .faq-q {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    padding: 15px 18px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .faq-q span.plus { font-family: var(--mono); font-size: 16px; color: var(--muted); }
+  .faq-a {
+    display: none;
+    padding: 0 18px 15px;
+    font-size: 13px;
+    color: var(--ink-2);
+    border-top: 1px dashed var(--line);
+    padding-top: 12px;
+  }
+  .faq-item.open .faq-a { display: block; }
+  .faq-item.open .plus { transform: rotate(45deg); }
+
+  /* CTA band */
+  .cta-band {
+    border: 2px solid var(--ink);
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    background: var(--accent-soft);
+  }
+  body.tinted .cta-band {
+    background: linear-gradient(135deg, #1E3FD8, #0FA474);
+    border-color: transparent;
+    color: #fff;
+  }
+  body.tinted .cta-band p { color: rgba(255,255,255,.9); }
+  .cta-band p { color: var(--ink-2); max-width: 480px; margin: 10px auto 22px; font-size: 14px; }
+  .cta-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+  /* Location & Hours */
+  .loc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .loc-card {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 22px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .loc-item {
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 10px;
+  }
+  .loc-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .loc-item small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .loc-item strong { font-size: 14px; }
+  .map-box {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 12px;
+    min-height: 250px;
+    background:
+      repeating-linear-gradient(0deg, transparent 0 27px, var(--line) 27px 28px),
+      repeating-linear-gradient(90deg, transparent 0 27px, var(--line) 27px 28px),
+      var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 20px;
+    text-align: center;
+  }
+  .pin {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--page);
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 13px;
+  }
+
+  /* Footer */
+  footer { padding: 42px 0 26px; background: var(--surface); }
+  .foot-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+  footer h4 { font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 10px; }
+  footer a, footer p { display: block; font-size: 13px; color: var(--ink-2); text-decoration: none; margin-bottom: 6px; }
+  .foot-bottom {
+    border-top: 1px dashed var(--line-strong);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* Floating WhatsApp Button inside frame */
+  .fab-wrap {
+    position: sticky;
+    bottom: 16px;
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 18px 14px;
+    pointer-events: none;
+    margin-top: -66px;
+  }
+  .wa-fab {
+    pointer-events: auto;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--wa);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 800;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, .22);
+    transition: transform .18s ease;
+  }
+  body.tinted .wa-fab { color: #052319; border-color: #052319; }
+  .wa-fab:hover { transform: scale(1.08); }
+
+  /* Responsive rules for both real browser width AND simulated frame modes */
+  .frame.tablet .svc-grid { grid-template-columns: repeat(2, 1fr); }
+  .frame.tablet .hero-grid,
+  .frame.tablet .prod-grid,
+  .frame.tablet .rev-grid,
+  .frame.tablet .loc-grid { grid-template-columns: 1fr; }
+  .frame.tablet .logos-grid { grid-template-columns: repeat(3, 1fr); }
+  .frame.tablet .steps { grid-template-columns: 1fr; }
+  .frame.tablet .step-arrow { display: none; }
+  .frame.tablet .foot-grid { grid-template-columns: repeat(2, 1fr); }
+  .frame.tablet .nav-links { display: none; }
+  .frame.tablet .nav-mobile-actions { display: flex; }
+
+  .frame.mobile .hero-grid,
+  .frame.mobile .svc-grid,
+  .frame.mobile .prod-grid,
+  .frame.mobile .rev-grid,
+  .frame.mobile .loc-grid,
+  .frame.mobile .steps,
+  .frame.mobile .foot-grid { grid-template-columns: 1fr; }
+  .frame.mobile .logos-grid { grid-template-columns: repeat(2, 1fr); }
+  .frame.mobile .step-arrow { display: none; }
+  .frame.mobile .nav-links { display: none; }
+  .frame.mobile .nav-mobile-actions { display: flex; }
+  .frame.mobile .hero-ctas .btn { width: 100%; }
+
+  @media (max-width: 920px) {
+    .hero-grid, .loc-grid { grid-template-columns: 1fr; }
+    .svc-grid { grid-template-columns: repeat(2, 1fr); }
+    .prod-grid, .rev-grid { grid-template-columns: 1fr; }
+    .logos-grid { grid-template-columns: repeat(3, 1fr); }
+    .steps { grid-template-columns: 1fr; }
+    .step-arrow { display: none; }
+    .foot-grid { grid-template-columns: repeat(2, 1fr); }
+    .nav-links { display: none; }
+    .nav-mobile-actions { display: flex; }
+  }
+  @media (max-width: 560px) {
+    .svc-grid, .foot-grid { grid-template-columns: 1fr; }
+    .logos-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-ctas .btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Wireframe Review Bar -->
+<div class="wf-toolbar">
+  <div class="left">
+    <strong>VIJOSH TECH</strong>
+    <span class="wf-pill">WIREFRAME v2 · SAMPLE LAYOUT</span>
+  </div>
+  <div class="wf-controls">
+    <button class="wf-btn active" data-view="desktop">Desktop</button>
+    <button class="wf-btn" data-view="tablet">Tablet</button>
+    <button class="wf-btn" data-view="mobile">Mobile</button>
+    <button class="wf-btn" id="tintToggle">Color Hint: Off</button>
+  </div>
+</div>
+
+<div class="stage">
+  <div class="frame" id="frame">
+
+    <!-- 1. NAVIGATION -->
+    <header class="nav">
+      <div class="wrap">
+        <a href="#top" class="brand">
+          <span class="brand-box">VJ</span>
+          <span>Vijosh Tech</span>
+        </a>
+        <nav class="nav-links">
+          <a href="#services">Services</a>
+          <a href="#products">Products</a>
+          <a href="#process">Process</a>
+          <a href="#reviews">Reviews</a>
+          <a href="#faq">FAQ</a>
+          <a href="#visit">Visit</a>
+          <a href="#contact" class="btn btn-wa btn-sm">WhatsApp Us</a>
+        </nav>
+        <div class="nav-mobile-actions">
+          <a href="#contact" class="btn btn-wa btn-sm">WA</a>
+          <button class="burger" id="burgerBtn" aria-label="Toggle menu">☰</button>
+        </div>
+      </div>
+      <div class="mobile-drawer" id="mobileDrawer">
+        <a href="#services">Services</a>
+        <a href="#products">Products</a>
+        <a href="#process">How it works</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#faq">FAQ</a>
+        <a href="#visit">Visit / Hours</a>
+        <a href="#contact" class="btn btn-wa">Chat on WhatsApp</a>
+      </div>
+    </header>
+
+    <!-- 2. HERO -->
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="sec-tag">01 · Hero</span>
+          <div><span class="status-pill"><span class="dot"></span> Lagos · Shop &amp; On-site</span></div>
+          <h1>We build to keep you online.</h1>
+          <p class="lead">Networking, ICT products, repairs and digital consulting — sold, installed, and supported by one team across Lagos.</p>
+          <div class="hero-ctas">
+            <a href="#contact" class="btn btn-wa">Chat on WhatsApp</a>
+            <a href="#services" class="btn btn-ghost">Explore Services ↓</a>
+          </div>
+          <div class="trust-row">
+            <span>✓ No fix, no pay</span>
+            <span>✓ Warranty included</span>
+            <span>vijoshtech.com.ng</span>
+          </div>
+        </div>
+
+        <aside class="hero-card">
+          <div class="hc-head"><span>What we do</span><span>One team</span></div>
+          <div class="hc-row"><span class="hc-bar b"></span><div><b>Networking setups</b><small>Offices &amp; homes, built to stay up</small></div></div>
+          <div class="hc-row"><span class="hc-bar m"></span><div><b>ICT products &amp; devices</b><small>Sold &amp; supported by one team</small></div></div>
+          <div class="hc-row"><span class="hc-bar b"></span><div><b>Repairs &amp; IT support</b><small>Fixed fast, explained plainly</small></div></div>
+          <div class="hc-row"><span class="hc-bar o"></span><div><b>Digital consulting</b><small>Tech advice for growing brands</small></div></div>
+          <div class="stats">
+            <div class="stat"><b>500+</b><span>Sold</span></div>
+            <div class="stat"><b>1,200+</b><span>Repairs</span></div>
+            <div class="stat"><b>&lt; 2h</b><span>Reply</span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. CLIENT LOGOS STRIP (NEW) -->
+    <section class="logos-sec" aria-label="Trusted clients">
+      <div class="wrap">
+        <div class="logos-label">02 · Client Logos Strip <span class="new-tag">New</span> — Trusted by businesses &amp; studios across Lagos</div>
+        <div class="logos-grid">
+          <div class="logo-slot">[ Client Logo 1 ]</div>
+          <div class="logo-slot">[ Client Logo 2 ]</div>
+          <div class="logo-slot">[ Client Logo 3 ]</div>
+          <div class="logo-slot">[ Client Logo 4 ]</div>
+          <div class="logo-slot">[ Client Logo 5 ]</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slim Capability Strip -->
+    <div class="cap-bar">
+      Networking · Repairs · Data Recovery · CCTV · Websites · Managed IT · No Fix — No Pay
+    </div>
+
+    <!-- 4. SERVICES -->
+    <section id="services">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-tag">03 · Services (Selective Badges + Pre-filled WA Links)</span>
+          <h2>Everything to get you online — and keep you there.</h2>
+          <p class="lead">One team for the full stack: supply, install, fix, and maintain.</p>
+        </div>
+        <div class="svc-grid">
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></div>
+              <span class="sel-pill">Most booked</span>
+            </div>
+            <h3>Networking setups</h3>
+            <p>Structured cabling, Wi-Fi, switches &amp; power backup built to stay up.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg></div>
+            </div>
+            <h3>ICT products &amp; devices</h3>
+            <p>Laptops, desktops, servers &amp; peripherals — sold and supported.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-2.4 2-2.6z"/></svg></div>
+              <span class="sel-pill">Same-day</span>
+            </div>
+            <h3>Repairs &amp; IT support</h3>
+            <p>Laptops, desktops, printers — fixed fast and warranted.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M4 19h16M7 15v-5M12 15V7M17 15v-3"/></svg></div>
+            </div>
+            <h3>Digital consulting</h3>
+            <p>Tech advice, procurement &amp; rollout for growing brands.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v6h8V4M8 20v-6h8v6"/></svg></div>
+              <span class="sel-pill">No fix — no pay</span>
+            </div>
+            <h3>Data recovery</h3>
+            <p>HDDs, SSDs, USB &amp; phones — recovered or you pay nothing.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="m16 11 6-3v8l-6-3"/></svg></div>
+            </div>
+            <h3>CCTV &amp; access control</h3>
+            <p>Cameras, NVRs, smart locks &amp; alarms — supply &amp; install.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><path d="m8 9-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg></div>
+            </div>
+            <h3>Software &amp; websites</h3>
+            <p>Business sites, portals &amp; internal tools — design to deploy.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+          <article class="svc-card">
+            <div class="svc-top">
+              <div class="icon-box"><svg viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z"/></svg></div>
+            </div>
+            <h3>Managed IT / retainer</h3>
+            <p>Updates, backups, monitoring &amp; priority callouts.</p>
+            <a href="#contact" class="card-link">Enquire on WA →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. FEATURED PRODUCTS -->
+    <section id="products" class="alt-bg">
+      <div class="wrap">
+        <div class="sec-head-row">
+          <div>
+            <span class="sec-tag">04 · Store (Real Photo Frames + Warranty Line)</span>
+            <h2>Featured products</h2>
+            <p class="lead">Order on WhatsApp — we deliver, set up, and support.</p>
+          </div>
+          <a href="#contact" class="btn btn-ghost btn-sm">Request full catalog →</a>
+        </div>
+        <div class="prod-grid">
+          <article class="prod-card">
+            <div class="ph-img"><span class="ph-badge">In stock</span><span>Real Photo · 16:10</span></div>
+            <div class="prod-body">
+              <h3>HP EliteBook 840 G5</h3>
+              <p class="prod-spec">Core i5 · 8GB RAM · 256GB SSD · Refurbished</p>
+              <p class="warranty">Warranty: [e.g., 3 months]</p>
+              <div class="prod-foot">
+                <span class="price">₦285,000</span>
+                <a href="#contact" class="btn btn-wa btn-sm">Order WA</a>
+              </div>
+            </div>
+          </article>
+          <article class="prod-card">
+            <div class="ph-img"><span class="ph-badge">In stock</span><span>Real Photo · 16:10</span></div>
+            <div class="prod-body">
+              <h3>TP-Link Archer AX5200</h3>
+              <p class="prod-spec">Wi-Fi 6 dual-band router · Homes &amp; offices</p>
+              <p class="warranty">Warranty: [e.g., 12 months]</p>
+              <div class="prod-foot">
+                <span class="price">₦95,000</span>
+                <a href="#contact" class="btn btn-wa btn-sm">Order WA</a>
+              </div>
+            </div>
+          </article>
+          <article class="prod-card">
+            <div class="ph-img"><span class="ph-badge">Install incl.</span><span>Real Photo · 16:10</span></div>
+            <div class="prod-body">
+              <h3>Hikvision 4-Channel CCTV Kit</h3>
+              <p class="prod-spec">4 cameras · 1TB DVR · Night vision</p>
+              <p class="warranty">Warranty: [e.g., 12 months]</p>
+              <div class="prod-foot">
+                <span class="price">₦180,000</span>
+                <a href="#contact" class="btn btn-wa btn-sm">Order WA</a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <div class="ask-bar">
+          <span>Looking for a specific laptop, router, printer, or bulk office quote?</span>
+          <a href="#contact" class="btn btn-ghost btn-sm">Ask on WhatsApp →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. PROCESS -->
+    <section id="process">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-tag">05 · How It Works</span>
+          <h2>Three steps. Zero stress.</h2>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">01</div>
+            <h3>Message &amp; quote</h3>
+            <p>Tell us what you need on WhatsApp. We diagnose and give a plain upfront quote.</p>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step">
+            <div class="step-num">02</div>
+            <h3>Fix / build / supply</h3>
+            <p>Drop off at our Lagos shop or book an on-site visit. We keep you updated.</p>
+          </div>
+          <div class="step-arrow">→</div>
+          <div class="step">
+            <div class="step-num">03</div>
+            <h3>Handover &amp; aftercare</h3>
+            <p>Tested result + written warranty + ongoing WhatsApp support.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. REVIEWS -->
+    <section id="reviews" class="alt-bg">
+      <div class="wrap">
+        <div class="sec-head-row">
+          <div>
+            <span class="sec-tag">06 · Social Proof</span>
+            <h2>What clients say</h2>
+          </div>
+          <a href="#reviews" class="g-badge">★ [4.9] · Google Reviews →</a>
+        </div>
+        <div class="rev-grid">
+          <article class="rev-card">
+            <div class="stars">★★★★★</div>
+            <p>"Fixed our office network in one afternoon — no more drops. The team explained everything."</p>
+            <div class="who">[Full Name] · Facilities Lead, Ikeja</div>
+          </article>
+          <article class="rev-card">
+            <div class="stars">★★★★★</div>
+            <p>"They recovered 300GB we thought was gone. Professional and honest about cost upfront."</p>
+            <div class="who">[Full Name] · Studio Owner, Yaba</div>
+          </article>
+          <article class="rev-card">
+            <div class="stars">★★★★★</div>
+            <p>"Our new site actually brings enquiries. Support is on WhatsApp, not a ticket queue."</p>
+            <div class="who">[Full Name] · Founder, Surulere</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. FAQ (NEW) -->
+    <section id="faq">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-tag">07 · FAQ Accordion <span class="new-tag">New</span></span>
+          <h2>Common questions</h2>
+        </div>
+        <div class="faq-wrap">
+          <div class="faq-item open">
+            <button class="faq-q">How does "No fix — no pay" work? <span class="plus">+</span></button>
+            <div class="faq-a">For qualifying repairs and data recovery, if we cannot resolve the issue or recover your data, you pay ₦0 for the service. (Confirm exact terms before launch.)</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">How long do repairs typically take? <span class="plus">+</span></button>
+            <div class="faq-a">Common software, SSD/RAM upgrades, and minor hardware fixes are handled same-day or within 24–48 hours. Complex board-level repairs are quoted with a clear timeline first.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Do you offer warranty on laptops and repairs? <span class="plus">+</span></button>
+            <div class="faq-a">[Insert exact warranty windows — e.g., 90 days on refurbished laptops, 30 days on repairs, manufacturer warranty on new routers/CCTV.]</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">Which areas in Lagos do you cover for on-site visits? <span class="plus">+</span></button>
+            <div class="faq-a">[Insert areas — e.g., Ikeja, Yaba, Surulere, Lekki, VI, Ikoyi, and surrounding Lagos locations.]</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q">How do I pay for orders or repairs? <span class="plus">+</span></button>
+            <div class="faq-a">Bank transfer, POS in-shop, or payment on confirmed handover/delivery. [Confirm whether deposit is required for installations.]</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. CTA BAND -->
+    <section id="contact" class="alt-bg">
+      <div class="wrap">
+        <div class="cta-band">
+          <span class="sec-tag">08 · Primary Conversion CTA</span>
+          <h2>No fix — no pay.</h2>
+          <p>Repairs &amp; data recovery with a guarantee. Talk directly to a technician on WhatsApp.</p>
+          <div class="cta-actions">
+            <a href="#contact" class="btn btn-wa">Chat on WhatsApp</a>
+            <a href="#contact" class="btn btn-ghost">Call +234 [XXX XXX XXXX]</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. VISIT OR REACH US (NEW) -->
+    <section id="visit">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="sec-tag">09 · Location &amp; Hours <span class="new-tag">New</span></span>
+          <h2>Visit or reach us</h2>
+        </div>
+        <div class="loc-grid">
+          <div class="loc-card">
+            <div class="loc-item"><small>Shop Address</small><strong>[Street Address, Nearest Landmark, Lagos]</strong></div>
+            <div class="loc-item"><small>Opening Hours</small><strong>Mon–Sat · [9:00 AM – 6:00 PM]</strong></div>
+            <div class="loc-item"><small>On-site Coverage</small><strong>[Ikeja, Yaba, Surulere, Island &amp; environs]</strong></div>
+            <div class="loc-item"><small>Direct Contact</small><strong>+234 [XXX XXX XXXX] · hello@vijoshtech.com.ng</strong></div>
+          </div>
+          <div class="map-box">
+            <div class="pin">VJ</div>
+            <strong>[ Embedded Google Map Preview ]</strong>
+            <span style="font-size:12px;color:var(--muted)">Interactive map + one-tap directions for walk-ins</span>
+            <a href="#visit" class="btn btn-ghost btn-sm">Get Directions →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. FOOTER -->
+    <footer>
+      <div class="wrap">
+        <span class="sec-tag">10 · Footer</span>
+        <div class="foot-grid">
+          <div>
+            <a href="#top" class="brand" style="margin-bottom:10px">
+              <span class="brand-box">VJ</span>
+              <span>Vijosh Tech</span>
+            </a>
+            <p>We build to keep you online — networking, ICT products, repairs &amp; consulting, Lagos.</p>
+          </div>
+          <div>
+            <h4>Pages</h4>
+            <a href="#services">Services</a>
+            <a href="#products">Products</a>
+            <a href="#process">How it works</a>
+            <a href="#faq">FAQ</a>
+          </div>
+          <div>
+            <h4>Contact</h4>
+            <a href="#contact">WhatsApp</a>
+            <a href="#contact">Call +234 [...]</a>
+            <a href="#contact">hello@vijoshtech.com.ng</a>
+          </div>
+          <div>
+            <h4>Follow</h4>
+            <a href="#top">Instagram</a>
+            <a href="#top">Facebook</a>
+            <a href="#top">X / Twitter</a>
+            <a href="#top">TikTok</a>
+          </div>
+        </div>
+        <div class="foot-bottom">
+          <span>© 2026 Vijosh Tech Consults. All rights reserved.</span>
+          <span>vijoshtech.com.ng</span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Floating WA FAB inside preview frame -->
+    <div class="fab-wrap">
+      <a href="#contact" class="wa-fab" title="Chat on WhatsApp" aria-label="Chat on WhatsApp">WA</a>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Viewport switcher (Desktop / Tablet / Mobile)
+  const frame = document.getElementById('frame');
+  const viewBtns = document.querySelectorAll('[data-view]');
+  viewBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      viewBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      frame.classList.remove('tablet', 'mobile');
+      if (btn.dataset.view !== 'desktop') frame.classList.add(btn.dataset.view);
+    });
+  });
+
+  // Wireframe vs Color Hint toggle
+  const tintBtn = document.getElementById('tintToggle');
+  tintBtn.addEventListener('click', () => {
+    const on = document.body.classList.toggle('tinted');
+    tintBtn.classList.toggle('active', on);
+    tintBtn.textContent = on ? 'Color Hint: On' : 'Color Hint: Off';
+  });
+
+  // Working mobile drawer
+  const burger = document.getElementById('burgerBtn');
+  const drawer = document.getElementById('mobileDrawer');
+  burger.addEventListener('click', () => drawer.classList.toggle('open'));
+  drawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
+
+  // Interactive FAQ accordion
+  document.querySelectorAll('.faq-q').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const wasOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  });
+</script>
+</body>
+</html>

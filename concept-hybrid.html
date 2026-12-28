@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vijosh Tech Consults — Hybrid Concept (Lab × Editorial Store)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2309090B'/%3E%3Cg transform='translate(0,14)'%3E%3Cpath d='M6 8 L32 62 L58 8' stroke='%231657FF' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M58 8 H90 V46 C90 58 82 66 70 66' stroke='%2320E3B2' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='6' cy='8' r='6.5' fill='%23FDB94E'/%3E%3Ccircle cx='70' cy='66' r='6.5' fill='%23FDB94E'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Concept 02 matte carbon + Concept 03 crisp alternating paper */
+  --dark:#09090B;
+  --dark-2:#111115;
+  --dark-3:#18181D;
+  --dark-line:#24242B;
+  --dark-line-2:#353540;
+
+  --paper:#FFFFFF;
+  --paper-2:#F5F6F8;
+  --paper-line:#E1E4EB;
+  --paper-line-2:#C6CBD8;
+
+  --ink:#0A0C12;
+  --ink-2:#4B5263;
+  --muted:#737B8F;
+
+  /* Vijosh Brand Accents */
+  --blue:#1657FF;
+  --mint:#20E3B2;
+  --amber:#FDB94E;
+
+  --display:'Space Grotesk',system-ui,sans-serif;
+  --serif:'Instrument Serif',Georgia,serif;
+  --body:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--dark);
+  color:#F4F4F5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  line-height:1.5;
+}
+button,input{font-family:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+.mono{font-family:var(--mono)}
+.band-dark{background:var(--dark);color:#F4F4F5}
+.band-paper{background:var(--paper);color:var(--ink)}
+.band-paper-2{background:var(--paper-2);color:var(--ink);border-top:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line)}
+
+/* ── STICKY STORE-READY NAV ── */
+.nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(9,9,11,.94);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--dark-line);
+}
+.nav .wrap{height:68px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.02em;color:#fff;flex-shrink:0}
+.nav-links{display:flex;align-items:center;gap:22px}
+.nav-links a{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:#A1A1AA;text-decoration:none;transition:color .15s}
+.nav-links a:hover{color:var(--mint)}
+
+.nav-actions{display:flex;align-items:center;gap:8px}
+.cart-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  height:40px;padding:0 13px;border-radius:4px;
+  background:var(--dark-2);border:1px solid var(--dark-line-2);
+  color:#fff;cursor:pointer;font-family:var(--mono);font-size:11.5px;font-weight:700;
+  transition:border-color .15s;
+}
+.cart-btn:hover{border-color:var(--mint)}
+.cart-count{
+  min-width:20px;height:20px;padding:0 5px;border-radius:3px;
+  background:var(--mint);color:#041A14;
+  display:grid;place-items:center;font-size:11px;font-weight:700;
+}
+.burger{
+  display:none;width:40px;height:40px;border-radius:4px;
+  background:var(--dark-2);border:1px solid var(--dark-line-2);
+  color:#fff;cursor:pointer;place-items:center;
+}
+.mobile-drawer{
+  display:none;border-top:1px solid var(--dark-line);
+  background:var(--dark-2);padding:14px 28px 20px;
+}
+.mobile-drawer.open{display:grid;gap:4px}
+.mobile-drawer a{
+  padding:11px 0;border-bottom:1px solid var(--dark-line);
+  text-decoration:none;font-family:var(--mono);font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#D4D4D8;
+}
+.mobile-drawer a:last-child{border-bottom:none}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:11px 18px;border-radius:4px;
+  font-family:var(--mono);font-size:12px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;
+  text-decoration:none;cursor:pointer;border:1px solid transparent;
+  transition:all .15s ease;white-space:nowrap;
+}
+.btn-mint{background:var(--mint);color:#041C15;border-color:var(--mint)}
+.btn-mint:hover{background:#42F2C6}
+.btn-ink{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn-ink:hover{background:var(--blue);border-color:var(--blue)}
+.btn-ghost-d{background:transparent;color:#fff;border-color:var(--dark-line-2)}
+.btn-ghost-d:hover{border-color:#fff}
+.btn-ghost-l{background:transparent;color:var(--ink);border-color:var(--paper-line-2)}
+.btn-ghost-l:hover{border-color:var(--ink)}
+.btn-sm{padding:8px 12px;font-size:11px}
+
+/* ── HERO (Hybrid: Matte Carbon + 3 Tactile Lane Cards) ── */
+.hero{padding:54px 0 58px;border-bottom:1px solid var(--dark-line)}
+.hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:28px;flex-wrap:wrap;margin-bottom:40px}
+.led-tag{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--mint);border:1px solid var(--dark-line-2);background:var(--dark-2);
+  padding:5px 10px;border-radius:4px;margin-bottom:20px;
+}
+.led-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);display:inline-block}
+.led-dot.amber{background:var(--amber)}
+.hero h1{
+  font-family:var(--display);font-size:clamp(2.5rem,5.2vw,4.5rem);
+  font-weight:700;line-height:.98;letter-spacing:-.04em;max-width:16ch;
+}
+.hero h1 em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--mint);letter-spacing:0}
+.hero-right{max-width:360px}
+.hero-right p{color:#A1A1AA;font-size:14.5px;line-height:1.6;margin-bottom:16px}
+.status-inline{
+  font-family:var(--mono);font-size:11px;color:#D4D4D8;
+  display:flex;align-items:center;gap:8px;
+  border-top:1px solid var(--dark-line);padding-top:12px;
+}
+
+/* 3 Bold Lane Tiles — Sharp Concept 02 edges */
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.lane{
+  border-radius:6px;padding:28px 26px;text-decoration:none;
+  display:flex;flex-direction:column;justify-content:space-between;min-height:230px;
+  transition:transform .18s ease;
+}
+.lane:hover{transform:translateY(-4px)}
+.lane.amber{background:var(--amber);color:#171204}
+.lane.mint{background:var(--mint);color:#042017}
+.lane.blue{background:var(--blue);color:#FFFFFF}
+.lane-k{font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.lane h2{font-family:var(--display);font-size:29px;line-height:1.04;letter-spacing:-.03em;margin:14px 0 8px}
+.lane p{font-size:14px;line-height:1.48;opacity:.88}
+.lane-foot{
+  margin-top:22px;padding-top:14px;
+  border-top:1px solid rgba(0,0,0,.16);
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:11.5px;font-weight:700;text-transform:uppercase;
+}
+.lane.blue .lane-foot{border-top-color:rgba(255,255,255,.24)}
+
+.trust-strip{
+  margin-top:22px;padding-top:18px;border-top:1px solid var(--dark-line);
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;
+  font-family:var(--mono);font-size:11px;color:#8E8E98;text-transform:uppercase;letter-spacing:.06em;
+}
+.trust-strip span strong{color:#E4E4E7}
+
+/* ── SECTION HEADERS ── */
+.sec{padding:76px 0}
+.sec-k{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:10px;display:block}
+.band-dark .sec-k{color:var(--mint)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.sec-head h2{font-family:var(--display);font-size:clamp(1.9rem,3.4vw,2.75rem);letter-spacing:-.035em;line-height:1.04}
+.sec-head p{font-size:14.5px;max-width:440px;line-height:1.55}
+.band-paper .sec-head p,.band-paper-2 .sec-head p{color:var(--ink-2)}
+.band-dark .sec-head p{color:#A1A1AA}
+
+/* ── STOREFRONT (Crisp Paper — Built for Future Online Store) ── */
+.store-controls{
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:14px 0 22px;border-top:1px solid var(--paper-line);border-bottom:1px solid var(--paper-line);
+  margin-bottom:24px;
+}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.cat-tab{
+  padding:8px 13px;border-radius:4px;
+  border:1px solid var(--paper-line-2);background:var(--paper);
+  color:var(--ink-2);font-family:var(--mono);font-size:11px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;cursor:pointer;
+  transition:all .14s ease;
+}
+.cat-tab:hover{border-color:var(--ink);color:var(--ink)}
+.cat-tab.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.store-search{position:relative;min-width:240px;flex:0 1 290px}
+.store-search input{
+  width:100%;height:38px;padding:0 12px 0 36px;
+  border:1px solid var(--paper-line-2);border-radius:4px;
+  background:var(--paper-2);color:var(--ink);font-size:13px;outline:none;
+}
+.store-search input:focus{border-color:var(--ink);background:#fff}
+.store-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted)}
+
+.prod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.prod{
+  border:1px solid var(--paper-line);border-radius:6px;background:var(--paper);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:border-color .16s ease,transform .16s ease;
+}
+.prod:hover{border-color:var(--ink);transform:translateY(-3px)}
+.prod-media{
+  aspect-ratio:4/3;background:var(--paper-2);border-bottom:1px solid var(--paper-line);
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+}
+.prod-media svg{width:46px;height:46px;stroke:var(--ink);stroke-width:1.35;fill:none;opacity:.75}
+.prod-meta-top{
+  position:absolute;top:10px;left:10px;right:10px;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;
+}
+.tag-stock{
+  background:var(--paper);border:1px solid var(--paper-line-2);color:var(--ink);
+  padding:3px 7px;border-radius:3px;display:inline-flex;align-items:center;gap:5px;
+}
+.tag-stock i{width:6px;height:6px;border-radius:50%;background:#10B981}
+.tag-cond{color:var(--muted);padding:3px 6px}
+.photo-hint{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+
+.prod-body{padding:18px;display:flex;flex-direction:column;flex:1}
+.prod-sku{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.prod-body h3{font-family:var(--display);font-size:17.5px;letter-spacing:-.02em;margin-bottom:6px}
+.prod-desc{font-size:13px;color:var(--ink-2);margin-bottom:8px;flex:1}
+.prod-war{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-bottom:14px}
+.prod-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding-top:12px;border-top:1px solid var(--paper-line);
+}
+.prod-price{font-family:var(--mono);font-size:16px;font-weight:700;color:var(--ink)}
+.prod-btns{display:flex;gap:6px}
+
+.store-roadmap{
+  margin-top:22px;padding:16px 20px;border-radius:6px;
+  border:1px dashed var(--paper-line-2);background:var(--paper-2);
+  display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;
+  font-size:13px;color:var(--ink-2);
+}
+.store-roadmap strong{color:var(--ink)}
+.pill-soon{
+  font-family:var(--mono);font-size:10px;font-weight:700;text-transform:uppercase;
+  background:var(--ink);color:var(--mint);padding:3px 7px;border-radius:3px;margin-right:8px;
+}
+
+/* ── DIAGNOSTIC TRIAGE (Matte Carbon — From Concept 02) ── */
+.triage{border:1px solid var(--dark-line-2);background:var(--dark-2);border-radius:6px;overflow:hidden}
+.triage-bar{
+  padding:11px 18px;border-bottom:1px solid var(--dark-line);
+  background:#0D0D10;display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);font-size:11px;color:#80808A;
+}
+.triage-body{display:grid;grid-template-columns:1.15fr .85fr}
+.triage-left{padding:24px;border-right:1px solid var(--dark-line)}
+.triage-left label{display:block;font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:#80808A;margin-bottom:14px}
+.sym-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sym{
+  background:var(--dark-3);border:1px solid var(--dark-line-2);color:#E4E4E7;
+  padding:10px 14px;border-radius:4px;font-size:13px;font-weight:500;cursor:pointer;
+  transition:all .14s ease;
+}
+.sym:hover{border-color:#A1A1AA}
+.sym.active{background:#fff;color:var(--dark);border-color:#fff;font-weight:700}
+
+.triage-right{padding:24px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.t-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:16px;border-bottom:1px solid var(--dark-line)}
+.t-metrics small{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#80808A;margin-bottom:4px}
+.t-metrics strong{font-family:var(--mono);font-size:17px;color:var(--mint)}
+.t-note{font-size:13.5px;color:#A1A1AA;line-height:1.58}
+
+/* ── SPLIT SERVICE DIRECTORY (Light Off-White) ── */
+.split-dir{
+  display:grid;grid-template-columns:.95fr 1.05fr;
+  border:1px solid var(--paper-line-2);border-radius:6px;overflow:hidden;background:var(--paper);
+}
+.dir-list{border-right:1px solid var(--paper-line)}
+.dir-btn{
+  width:100%;text-align:left;background:transparent;border:none;
+  border-bottom:1px solid var(--paper-line);
+  padding:18px 22px;display:flex;justify-content:space-between;align-items:center;
+  color:var(--ink-2);cursor:pointer;transition:all .14s ease;
+}
+.dir-btn:last-child{border-bottom:none}
+.dir-btn:hover{background:var(--paper-2);color:var(--ink)}
+.dir-btn.active{background:var(--ink);color:#fff}
+.dir-btn span{font-family:var(--display);font-size:16px;font-weight:600}
+.dir-btn small{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;color:var(--muted)}
+.dir-btn.active small{color:var(--mint)}
+
+.dir-panel{padding:32px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+.dir-panel h3{font-family:var(--display);font-size:28px;letter-spacing:-.03em;margin-bottom:10px}
+.dir-panel p{color:var(--ink-2);font-size:14.5px;line-height:1.65}
+.spec-tbl{border-top:1px solid var(--paper-line);margin-top:20px}
+.spec-r{
+  display:flex;justify-content:space-between;padding:11px 0;
+  border-bottom:1px solid var(--paper-line);
+  font-family:var(--mono);font-size:12px;gap:12px;
+}
+.spec-r span{color:var(--muted)}
+.spec-r strong{color:var(--ink);text-align:right}
+
+/* ── MAGAZINE REVIEWS (Crisp Paper) ── */
+.mag{display:grid;grid-template-columns:1.35fr .65fr;gap:18px;margin-bottom:26px}
+.q-hero{
+  border:1px solid var(--paper-line);border-radius:6px;padding:38px;
+  background:var(--paper-2);display:flex;flex-direction:column;justify-content:space-between;
+}
+.q-hero blockquote{
+  font-family:var(--serif);font-size:clamp(1.85rem,3vw,2.65rem);
+  line-height:1.15;color:var(--ink);margin:14px 0 26px;
+}
+.q-hero cite{font-style:normal;font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.05em}
+.q-side{display:flex;flex-direction:column;gap:16px}
+.q-mini{border:1px solid var(--paper-line);border-radius:6px;padding:24px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.q-mini p{font-size:14.5px;line-height:1.55;margin-bottom:14px;color:var(--ink)}
+.q-mini span{font-family:var(--mono);font-size:11px;color:var(--muted);text-transform:uppercase}
+
+.stats-row{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  border:1px solid var(--paper-line);border-radius:6px;overflow:hidden;
+}
+.st-box{padding:20px 16px;border-right:1px solid var(--paper-line);text-align:center}
+.st-box:last-child{border-right:none}
+.st-box b{display:block;font-family:var(--display);font-size:28px;letter-spacing:-.03em;color:var(--ink)}
+.st-box span{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+
+/* ── CLOSING CTA + HOURS (Matte Carbon) ── */
+.close-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.close-grid h2{font-family:var(--display);font-size:clamp(2.1rem,3.8vw,3.1rem);line-height:1.02;letter-spacing:-.035em;margin-bottom:14px}
+.close-grid p{color:#A1A1AA;font-size:15px;max-width:460px;margin-bottom:24px}
+.close-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+.hours-tbl{border:1px solid var(--dark-line-2);border-radius:6px;background:var(--dark-2);padding:6px 22px}
+.h-row{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:14px 0;border-bottom:1px solid var(--dark-line);font-size:13.5px;
+}
+.h-row:last-child{border-bottom:none}
+.h-row span{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:#80808A}
+.h-row strong{color:#fff;text-align:right}
+.h-row a{text-decoration:none;color:var(--mint)}
+
+.footer{border-top:1px solid var(--dark-line);padding:26px 0;font-family:var(--mono);font-size:11px;color:#73737D}
+.footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}
+.footer a{text-decoration:none;color:#A1A1AA}
+.footer a:hover{color:var(--mint)}
+
+/* ── SLIDE-OVER CART DRAWER ── */
+.drawer-bg{
+  position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.62);
+  display:none;justify-content:flex-end;
+}
+.drawer-bg.open{display:flex}
+.drawer{
+  width:min(420px,100%);height:100%;background:var(--paper);color:var(--ink);
+  display:flex;flex-direction:column;border-left:1px solid var(--paper-line-2);
+}
+.drawer-head{
+  padding:20px 22px;border-bottom:1px solid var(--paper-line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.drawer-head h3{font-family:var(--display);font-size:19px}
+.x-btn{
+  width:34px;height:34px;border-radius:4px;border:1px solid var(--paper-line-2);
+  background:var(--paper-2);color:var(--ink);cursor:pointer;font-size:18px;
+}
+.drawer-items{flex:1;overflow-y:auto;padding:18px 22px;display:flex;flex-direction:column;gap:12px}
+.cart-empty{
+  padding:36px 14px;text-align:center;border:1px dashed var(--paper-line-2);border-radius:6px;
+  color:var(--ink-2);font-size:13.5px;
+}
+.c-item{
+  border:1px solid var(--paper-line);border-radius:6px;padding:12px 14px;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.c-item strong{display:block;font-size:14px;font-family:var(--display)}
+.c-item small{font-family:var(--mono);font-size:11.5px;color:var(--ink-2)}
+.qty-ctrl{display:flex;align-items:center;gap:6px}
+.qty-ctrl button{
+  width:26px;height:26px;border-radius:3px;border:1px solid var(--paper-line-2);
+  background:var(--paper-2);cursor:pointer;font-weight:700;
+}
+.drawer-foot{padding:18px 22px;border-top:1px solid var(--paper-line);background:var(--paper-2)}
+.sub-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.sub-row span{font-family:var(--mono);font-size:11px;text-transform:uppercase;color:var(--muted)}
+.sub-row strong{font-family:var(--mono);font-size:20px}
+.pay-note{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:center;margin-top:10px;text-transform:uppercase;letter-spacing:.05em}
+
+/* Toast */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:var(--ink);color:#fff;border:1px solid var(--dark-line-2);
+  padding:11px 18px;border-radius:4px;font-family:var(--mono);font-size:12px;
+  z-index:300;opacity:0;transition:all .22s ease;pointer-events:none;
+}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+/* Responsive */
+@media(max-width:980px){
+  .lanes,.prod-grid,.triage-body,.split-dir,.mag,.close-grid{grid-template-columns:1fr}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .st-box{border-bottom:1px solid var(--paper-line)}
+  .triage-left,.dir-list{border-right:none;border-bottom:1px solid var(--dark-line)}
+  .dir-list{border-bottom-color:var(--paper-line)}
+  .nav-links{display:none}
+  .burger{display:grid}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .sec{padding:56px 0}
+  .hero{padding:38px 0 42px}
+  .hide-sm{display:none}
+  .stats-row{grid-template-columns:1fr}
+  .close-actions .btn{width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- Exact Vijosh logo mark -->
+<svg style="display:none" aria-hidden="true">
+  <symbol id="vj-mark" viewBox="0 0 100 72">
+    <path d="M6 8 L32 62 L58 8" stroke="#1657FF" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M58 8 H90 V46 C90 58 82 66 70 66" stroke="#1DBE9B" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="6" cy="8" r="6.5" fill="#FDB94E"/>
+    <circle cx="70" cy="66" r="6.5" fill="#FDB94E"/>
+  </symbol>
+</svg>
+
+<!-- ── NAV ── -->
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top">
+      <svg width="28" height="22"><use href="#vj-mark"/></svg>
+      <span>Vijosh Tech</span>
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#store">Shop</a>
+      <a href="#triage">Quick Fix</a>
+      <a href="#services">Services</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="cart-btn" id="openCartBtn" aria-label="Open shopping cart">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></svg>
+        <span class="hide-sm">Cart</span>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <a class="btn btn-mint btn-sm hide-sm" href="https://wa.me/2347031647276" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button class="burger" id="burgerBtn" aria-label="Toggle menu" aria-expanded="false">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#store">Shop Hardware</a>
+    <a href="#triage">Quick Fix / Estimate</a>
+    <a href="#services">Services &amp; Pricing</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#contact">Hours &amp; Contact</a>
+  </div>
+</header>
+
+<!-- ── HERO: MATTE CARBON + 3 BOLD LANES ── -->
+<section class="band-dark hero" id="top">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="led-tag"><i class="led-dot" id="statusDot"></i><span id="statusText">LAGOS · MON–SAT 9AM–7PM</span></div>
+        <h1>Built to keep<br>you <em>online.</em></h1>
+      </div>
+      <div class="hero-right">
+        <p>Hardware store, repair bench, and networking engineers under one roof in Lagos. Pick a lane below to get straight to what you need.</p>
+        <div class="status-inline">
+          <span>vijosh.vercel.app</span><span>/</span><span>No fix, no pay</span><span>/</span><span>90-day warranty</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="lanes">
+      <a class="lane amber" href="#triage">
+        <div>
+          <span class="lane-k">01 · Repairs &amp; Data Recovery</span>
+          <h2>Something<br>broke.</h2>
+          <p>Instant estimate for broken screens, dead drives, slow laptops &amp; board repairs.</p>
+        </div>
+        <div class="lane-foot"><span>Run quick triage</span><span>↓</span></div>
+      </a>
+      <a class="lane mint" href="#store">
+        <div>
+          <span class="lane-k">02 · Online Hardware Store</span>
+          <h2>I need a<br>device.</h2>
+          <p>Laptops, Wi-Fi 6 routers, CCTV kits &amp; custom PCs. Add to cart &amp; order in seconds.</p>
+        </div>
+        <div class="lane-foot"><span>Browse store</span><span>↓</span></div>
+      </a>
+      <a class="lane blue" href="#services">
+        <div>
+          <span class="lane-k">03 · Offices &amp; Businesses</span>
+          <h2>Set up my<br>office.</h2>
+          <p>Structured cabling, access control, custom builds &amp; ongoing IT support retainers.</p>
+        </div>
+        <div class="lane-foot"><span>Inspect services</span><span>↓</span></div>
+      </a>
+    </div>
+
+    <div class="trust-strip">
+      <span><strong>500+</strong> Devices sold</span>
+      <span><strong>1,200+</strong> Repairs done</span>
+      <span><strong>97%</strong> Satisfaction</span>
+      <span><strong>50+</strong> Business clients</span>
+      <span><strong>8 Yrs</strong> In Lagos</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── STOREFRONT: CRISP PAPER (FUTURE E-COMMERCE READY) ── -->
+<section class="band-paper sec" id="store">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-k">// HARDWARE_STORE · ONLINE_READY</span>
+        <h2>Shop tested hardware.</h2>
+      </div>
+      <p>Filter by category, add items to your cart, and check out on WhatsApp today — card/transfer checkout plugs straight in later.</p>
+    </div>
+
+    <div class="store-controls">
+      <div class="cat-tabs" id="catTabs">
+        <button class="cat-tab active" data-cat="all">All</button>
+        <button class="cat-tab" data-cat="laptops">Laptops</button>
+        <button class="cat-tab" data-cat="networking">Networking</button>
+        <button class="cat-tab" data-cat="security">CCTV</button>
+        <button class="cat-tab" data-cat="pcs">Custom PCs</button>
+      </div>
+      <div class="store-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input type="text" id="storeSearch" placeholder="Search laptops, routers, CCTV…" aria-label="Search store products">
+      </div>
+    </div>
+
+    <div class="prod-grid" id="prodGrid"></div>
+
+    <div class="store-roadmap">
+      <span><span class="pill-soon">Store Ready</span><strong>Need a specific model or bulk office quote?</strong> WhatsApp checkout works now — Paystack/Flutterwave online checkout slots right into this same cart.</span>
+      <a class="btn btn-ink btn-sm" href="https://wa.me/2347031647276?text=Hi%21%20I%27m%20looking%20for%20a%20specific%20device%20or%20bulk%20quote." target="_blank" rel="noopener noreferrer">Request Model →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── DIAGNOSTIC TRIAGE: MATTE CARBON (FROM CONCEPT 02) ── -->
+<section class="band-dark sec" id="triage">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-k">// DIAGNOSTIC_TRIAGE</span>
+        <h2>What’s broken? Get a quick estimate.</h2>
+      </div>
+      <p>Select a symptom to see starting cost, turnaround time, and send a ready-made ticket straight to a technician.</p>
+    </div>
+
+    <div class="triage">
+      <div class="triage-bar">
+        <span>VIJOSH_TRIAGE_V2</span>
+        <span>NO FIX = NO PAY</span>
+      </div>
+      <div class="triage-body">
+        <div class="triage-left">
+          <label>01 / Pick your issue or goal</label>
+          <div class="sym-grid" id="symGrid">
+            <button class="sym active" data-sym="repair">Broken screen / won’t power on</button>
+            <button class="sym" data-sym="os">Slow laptop / Windows crash</button>
+            <button class="sym" data-sym="wifi">Office Wi-Fi drops</button>
+            <button class="sym" data-sym="data">Lost files / dead drive</button>
+            <button class="sym" data-sym="build">Custom PC build</button>
+            <button class="sym" data-sym="it">Ongoing business IT</button>
+          </div>
+        </div>
+        <div class="triage-right">
+          <div>
+            <div class="t-metrics">
+              <div><small>Starting Estimate</small><strong id="tPrice">From ₦75,000</strong></div>
+              <div><small>Turnaround</small><strong id="tTime" style="color:#fff">Same Day</strong></div>
+            </div>
+            <p class="t-note" id="tNote" style="margin-top:14px">Free diagnostic assessment before work begins. Covers screens, keyboards, charging ports &amp; board-level repair with a 90-day warranty.</p>
+          </div>
+          <a class="btn btn-mint" id="tWaBtn" href="https://wa.me/2347031647276?text=Hi%21%20My%20device%20has%20a%20broken%20screen%20%2F%20won%27t%20power%20on.%20Can%20we%20book%20a%20diagnostic%3F" target="_blank" rel="noopener noreferrer">Send Ticket on WhatsApp →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SPLIT SERVICE DIRECTORY: OFF-WHITE PAPER ── -->
+<section class="band-paper-2 sec" id="services">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-k">// SERVICE_DIRECTORY</span>
+        <h2>Every discipline, clear pricing.</h2>
+      </div>
+      <p>Click a service to inspect starting price, turnaround, warranty, and guarantee before reaching out.</p>
+    </div>
+
+    <div class="split-dir">
+      <div class="dir-list" id="dirList">
+        <button class="dir-btn active" data-dir="repair"><span>01 · Computer Repair</span><small>Same Day</small></button>
+        <button class="dir-btn" data-dir="network"><span>02 · Network &amp; WiFi Setup</span><small>Half Day</small></button>
+        <button class="dir-btn" data-dir="data"><span>03 · Data Recovery</span><small>1–3 Days</small></button>
+        <button class="dir-btn" data-dir="build"><span>04 · Custom PC Build</span><small>3–5 Days</small></button>
+        <button class="dir-btn" data-dir="os"><span>05 · Software &amp; OS Setup</span><small>Same Day</small></button>
+        <button class="dir-btn" data-dir="it"><span>06 · IT Consultation &amp; Support</span><small>Ongoing</small></button>
+      </div>
+      <div class="dir-panel">
+        <div>
+          <h3 id="dTitle">Computer Repair</h3>
+          <p id="dDesc">From screen replacements and keyboard repairs to motherboard-level diagnostics, our technicians fix it right the first time using quality spare parts.</p>
+          <div class="spec-tbl">
+            <div class="spec-r"><span>STARTING PRICE</span><strong id="dPrice">From ₦75,000</strong></div>
+            <div class="spec-r"><span>TURNAROUND</span><strong id="dTime">Same Day</strong></div>
+            <div class="spec-r"><span>WARRANTY</span><strong id="dWar">90-day repair warranty</strong></div>
+            <div class="spec-r"><span>GUARANTEE</span><strong id="dGuar">Free diagnostic assessment</strong></div>
+          </div>
+        </div>
+        <a class="btn btn-ink" id="dWa" href="https://wa.me/2347031647276?text=Hi%21%20I%27m%20interested%20in%20your%20Computer%20Repair%20service." target="_blank" rel="noopener noreferrer" style="align-self:flex-start">Book via WhatsApp →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAGAZINE REVIEWS + STATS: CRISP PAPER ── -->
+<section class="band-paper sec" id="reviews">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <span class="sec-k">// CLIENT_PROOF</span>
+        <h2>Trusted across Lagos.</h2>
+      </div>
+      <p>Honest quotes, clean work, and real technician support on WhatsApp — not ticket queues.</p>
+    </div>
+
+    <div class="mag">
+      <div class="q-hero">
+        <span class="mono" style="font-size:11px;font-weight:700;color:#1657FF;text-transform:uppercase;letter-spacing:.08em">Featured Review · Ikeja</span>
+        <blockquote>“Fixed our office network in one afternoon — no more drops. The team explained everything plainly.”</blockquote>
+        <cite>Facilities Lead · Ikeja Office</cite>
+      </div>
+      <div class="q-side">
+        <div class="q-mini">
+          <p>“They recovered 300GB we thought was gone. Professional and honest about cost upfront.”</p>
+          <span>Studio Owner · Yaba</span>
+        </div>
+        <div class="q-mini">
+          <p>“Our new site actually brings enquiries. Support is on WhatsApp, not a ticket queue.”</p>
+          <span>Founder · Surulere</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="st-box"><b>500+</b><span>Computers Sold</span></div>
+      <div class="st-box"><b>1.2k+</b><span>Repairs Completed</span></div>
+      <div class="st-box"><b>97%</b><span>Satisfaction</span></div>
+      <div class="st-box"><b>50+</b><span>Business Clients</span></div>
+      <div class="st-box"><b>8 Yrs</b><span>In Business</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CLOSING CTA + HOURS: MATTE CARBON ── -->
+<section class="band-dark sec" id="contact">
+  <div class="wrap close-grid">
+    <div>
+      <span class="sec-k">// NO_FIX_NO_PAY</span>
+      <h2>Ready to stay online?</h2>
+      <p>Message a real technician on WhatsApp for repairs, hardware orders, or office setups. Clear quotes upfront — zero stress.</p>
+      <div class="close-actions">
+        <a class="btn btn-mint" href="https://wa.me/2347031647276" target="_blank" rel="noopener noreferrer">Chat on WhatsApp →</a>
+        <a class="btn btn-ghost-d" href="tel:+2347031647276">Call +234 703 164 7276</a>
+      </div>
+    </div>
+    <div class="hours-tbl">
+      <div class="h-row"><span>Business Hours</span><strong>Mon – Sat · 9:00 AM – 7:00 PM</strong></div>
+      <div class="h-row"><span>Sunday</span><strong>Closed</strong></div>
+      <div class="h-row"><span>Location</span><strong>[Shop Address / Landmark, Lagos]</strong></div>
+      <div class="h-row"><span>Email</span><strong><a href="mailto:Vijoshconsults@gmail.com">Vijoshconsults@gmail.com</a></strong></div>
+      <div class="h-row"><span>Social</span><strong><a href="https://instagram.com/vijosh_tech_consults" target="_blank" rel="noopener noreferrer">@vijosh_tech_consults</a></strong></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band-dark footer">
+  <div class="wrap">
+    <span>© 2026 VIJOSH TECH CONSULTS · LAGOS</span>
+    <div style="display:flex;gap:18px;flex-wrap:wrap">
+      <a href="#store">Store</a>
+      <a href="#services">Services</a>
+      <a href="https://instagram.com/vijosh_tech_consults" target="_blank" rel="noopener noreferrer">Instagram</a>
+      <a href="https://twitter.com/tech_satire" target="_blank" rel="noopener noreferrer">Twitter / X</a>
+    </div>
+    <span>HYBRID CONCEPT · 02 × 03</span>
+  </div>
+</footer>
+
+<!-- ── SLIDE-OVER CART DRAWER ── -->
+<div class="drawer-bg" id="drawerBg" aria-hidden="true">
+  <aside class="drawer" role="dialog" aria-label="Shopping cart">
+    <div class="drawer-head">
+      <h3>Your Cart</h3>
+      <button class="x-btn" id="closeCartBtn" aria-label="Close cart">×</button>
+    </div>
+    <div class="drawer-items" id="cartItems">
+      <div class="cart-empty">Your cart is empty. Add any laptop, router, CCTV kit, or custom PC from the store.</div>
+    </div>
+    <div class="drawer-foot">
+      <div class="sub-row"><span>Subtotal</span><strong id="cartSubtotal">₦0</strong></div>
+      <a class="btn btn-mint" id="checkoutWa" href="https://wa.me/2347031647276" target="_blank" rel="noopener noreferrer" style="width:100%">Checkout via WhatsApp →</a>
+      <div class="pay-note">Card &amp; transfer checkout coming soon</div>
+    </div>
+  </aside>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const WA_NUMBER = '2347031647276';
+const naira = n => '₦' + n.toLocaleString('en-NG');
+
+// ── Live Lagos (WAT = UTC+1) Open/Closed status ──
+(function(){
+  const now = new Date();
+  const lagos = new Date(now.getTime() + 3600000);
+  const h = lagos.getUTCHours(), d = lagos.getUTCDay();
+  const open = d >= 1 && d <= 6 && h >= 9 && h < 19;
+  const dot = document.getElementById('statusDot');
+  const txt = document.getElementById('statusText');
+  if (open) {
+    txt.textContent = 'OPEN NOW · LAGOS · UNTIL 7 PM';
+  } else {
+    dot.classList.add('amber');
+    txt.textContent = 'CLOSED NOW · OPENS MON–SAT 9 AM';
+  }
+})();
+
+// ── Mobile nav drawer ──
+const burger = document.getElementById('burgerBtn');
+const mDrawer = document.getElementById('mobileDrawer');
+burger.addEventListener('click', () => {
+  const open = mDrawer.classList.toggle('open');
+  burger.setAttribute('aria-expanded', String(open));
+});
+mDrawer.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  mDrawer.classList.remove('open');
+  burger.setAttribute('aria-expanded', 'false');
+}));
+
+// ── Storefront Data (Swap prices/photos for real Supabase inventory later) ──
+const catalog = [
+  { id: 1, sku: 'VJ-LAP-01', cat: 'laptops', cond: 'Refurbished', stock: 'In Stock', name: 'HP EliteBook 840 G5', desc: 'Core i5 · 8GB RAM · 256GB SSD · Clean grade', war: 'Warranty: [3 months]', price: 285000, icon: 'laptop' },
+  { id: 2, sku: 'VJ-NET-01', cat: 'networking', cond: 'Brand New', stock: 'In Stock', name: 'TP-Link Archer AX5200', desc: 'Wi-Fi 6 dual-band router for homes & small offices', war: 'Warranty: [12 months]', price: 95000, icon: 'wifi' },
+  { id: 3, sku: 'VJ-SEC-01', cat: 'security', cond: 'Kit + Install', stock: 'Install Incl.', name: 'Hikvision 4-Ch CCTV Kit', desc: '4 cameras · 1TB DVR · Night vision · Installed', war: 'Warranty: [12 months]', price: 180000, icon: 'cam' },
+  { id: 4, sku: 'VJ-LAP-02', cat: 'laptops', cond: 'Refurbished', stock: 'In Stock', name: 'Dell Latitude 5420', desc: 'Core i5 11th Gen · 16GB RAM · 512GB NVMe SSD', war: 'Warranty: [3 months]', price: 420000, icon: 'laptop' },
+  { id: 5, sku: 'VJ-NET-02', cat: 'networking', cond: 'Brand New', stock: 'Low Stock', name: 'Ubiquiti UniFi U6 Lite AP', desc: 'Ceiling-mount enterprise Wi-Fi 6 access point', war: 'Warranty: [12 months]', price: 165000, icon: 'wifi' },
+  { id: 6, sku: 'VJ-PC-01', cat: 'pcs', cond: 'Custom Build', stock: 'Built to Order', name: 'Vijosh Workstation Starter', desc: 'Core i5 · 16GB RAM · 512GB NVMe · 24h tested', war: 'Warranty: 1-yr build labor', price: 495000, icon: 'pc' }
+];
+const icons = {
+  laptop: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>',
+  wifi: '<svg viewBox="0 0 24 24"><path d="M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/><path d="M2 9a15 15 0 0 1 20 0"/></svg>',
+  cam: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="14" height="10" rx="2"/><path d="m16 11 6-3v8l-6-3"/></svg>',
+  pc: '<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><circle cx="12" cy="17" r="1"/><path d="M9 6h6M9 9h6"/></svg>'
+};
+
+let activeCat = 'all';
+let searchTerm = '';
+const cart = new Map();
+
+function renderProducts() {
+  const grid = document.getElementById('prodGrid');
+  const q = searchTerm.trim().toLowerCase();
+  const list = catalog.filter(p =>
+    (activeCat === 'all' || p.cat === activeCat) &&
+    (!q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
+  );
+  if (!list.length) {
+    grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:42px;border:1px dashed var(--paper-line-2);border-radius:6px;color:var(--ink-2)">No items match your filter. <a href="https://wa.me/${WA_NUMBER}" target="_blank" rel="noopener noreferrer" style="color:var(--blue);font-weight:700">Ask us to source it on WhatsApp →</a></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(p => `
+    <article class="prod">
+      <div class="prod-media">
+        <div class="prod-meta-top">
+          <span class="tag-stock"><i></i>${p.stock}</span>
+          <span class="tag-cond">${p.cond}</span>
+        </div>
+        ${icons[p.icon]}
+        <span class="photo-hint">Photo slot · 4:3</span>
+      </div>
+      <div class="prod-body">
+        <div class="prod-sku">${p.sku}</div>
+        <h3>${p.name}</h3>
+        <p class="prod-desc">${p.desc}</p>
+        <p class="prod-war">${p.war}</p>
+        <div class="prod-foot">
+          <span class="prod-price">${naira(p.price)}</span>
+          <div class="prod-btns">
+            <button class="btn btn-ink btn-sm" onclick="addToCart(${p.id})">+ Cart</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+document.querySelectorAll('#catTabs .cat-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#catTabs .cat-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    renderProducts();
+  });
+});
+document.getElementById('storeSearch').addEventListener('input', e => {
+  searchTerm = e.target.value;
+  renderProducts();
+});
+
+// ── Cart Logic ──
+const drawerBg = document.getElementById('drawerBg');
+const toastEl = document.getElementById('toast');
+let toastTimer;
+
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function updateCart() {
+  let count = 0, total = 0;
+  const lines = [];
+  const itemsEl = document.getElementById('cartItems');
+
+  if (!cart.size) {
+    itemsEl.innerHTML = '<div class="cart-empty">Your cart is empty. Add any laptop, router, CCTV kit, or custom PC from the store.</div>';
+    document.getElementById('cartCount').textContent = '0';
+    document.getElementById('cartSubtotal').textContent = '₦0';
+    document.getElementById('checkoutWa').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent('Hi! I want to place an order from Vijosh Tech Consults.')}`;
+    return;
+  }
+
+  let html = '';
+  cart.forEach((qty, id) => {
+    const p = catalog.find(x => x.id === id);
+    count += qty;
+    total += p.price * qty;
+    lines.push(`• ${qty}× ${p.name} (${naira(p.price * qty)})`);
+    html += `
+      <div class="c-item">
+        <div><strong>${p.name}</strong><small>${naira(p.price)} each</small></div>
+        <div class="qty-ctrl">
+          <button onclick="changeQty(${id}, -1)" aria-label="Decrease quantity">−</button>
+          <span class="mono" style="font-size:12px;min-width:18px;text-align:center">${qty}</span>
+          <button onclick="changeQty(${id}, 1)" aria-label="Increase quantity">+</button>
+        </div>
+      </div>`;
+  });
+
+  itemsEl.innerHTML = html;
+  document.getElementById('cartCount').textContent = String(count);
+  document.getElementById('cartSubtotal').textContent = naira(total);
+  const waMsg = `Hi Vijosh Tech! I'd like to order:\n${lines.join('\n')}\n\nSubtotal: ${naira(total)}\nPlease confirm availability and delivery.`;
+  document.getElementById('checkoutWa').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waMsg)}`;
+}
+
+function addToCart(id) {
+  cart.set(id, (cart.get(id) || 0) + 1);
+  const p = catalog.find(x => x.id === id);
+  updateCart();
+  showToast(`Added: ${p.name}`);
+}
+function changeQty(id, delta) {
+  const next = (cart.get(id) || 0) + delta;
+  if (next <= 0) cart.delete(id);
+  else cart.set(id, next);
+  updateCart();
+}
+
+function setDrawer(open) {
+  drawerBg.classList.toggle('open', open);
+  drawerBg.setAttribute('aria-hidden', String(!open));
+}
+document.getElementById('openCartBtn').addEventListener('click', () => setDrawer(true));
+document.getElementById('closeCartBtn').addEventListener('click', () => setDrawer(false));
+drawerBg.addEventListener('click', e => { if (e.target === drawerBg) setDrawer(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setDrawer(false); });
+
+// ── Diagnostic Triage ──
+const triage = {
+  repair: { price: 'From ₦75,000', time: 'Same Day', note: 'Free diagnostic assessment before work begins. Covers screens, keyboards, charging ports & board-level repair with a 90-day warranty.', msg: "Hi! My device has a broken screen / won't power on. Can we book a diagnostic?" },
+  os: { price: 'From ₦60,000', time: 'Same Day', note: 'Clean Windows install, drivers, essential software, security setup, and full file migration from your old device.', msg: "Hi! My laptop is slow / crashing and I need an OS setup or upgrade quote." },
+  wifi: { price: 'From ₦120,000', time: 'Half Day', note: 'Site survey, mesh Wi-Fi coverage planning, router & switch configuration, VPN setup & network documentation.', msg: "Hi! Our office/home Wi-Fi keeps dropping. I'd like to book a network setup." },
+  data: { price: 'From ₦150,000', time: '1–3 Days', note: 'No data — no charge policy. Recovery from failed HDDs, SSDs, USB drives, SD cards & RAID arrays.', msg: "Hi! I lost important files / have a dead drive and need data recovery." },
+  build: { price: 'From ₦200,000 (labor)', time: '3–5 Days', note: 'Custom spec for gaming, editing, or CAD with wholesale parts sourcing, 24h burn-in test & 1-year labor warranty.', msg: "Hi! I'd like to spec and build a custom PC." },
+  it: { price: '₦80,000 / hr', time: 'Ongoing', note: 'Procurement advice, cybersecurity assessments, backup strategy, staff training & priority retainer callouts.', msg: "Hi! I'd like ongoing IT support / consultation for my business." }
+};
+document.querySelectorAll('#symGrid .sym').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#symGrid .sym').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const d = triage[btn.dataset.sym];
+    document.getElementById('tPrice').textContent = d.price;
+    document.getElementById('tTime').textContent = d.time;
+    document.getElementById('tNote').textContent = d.note;
+    document.getElementById('tWaBtn').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(d.msg)}`;
+  });
+});
+
+// ── Split Service Directory ──
+const dirs = {
+  repair: { title: 'Computer Repair', desc: 'From screen replacements and keyboard repairs to motherboard-level diagnostics, our technicians fix it right the first time using quality spare parts.', price: 'From ₦75,000', time: 'Same Day', war: '90-day repair warranty', guar: 'Free diagnostic assessment' },
+  network: { title: 'Network & WiFi Setup', desc: 'Slow Wi-Fi and dropped connections kill productivity. We design and install wired & wireless office/home networks, mesh Wi-Fi, VLANs, and VPN access.', price: 'From ₦120,000', time: 'Half Day', war: 'Post-install support', guar: 'Site survey & documentation' },
+  data: { title: 'Data Recovery', desc: 'Professional recovery from failed HDDs, SSDs, USB drives, SD cards, and RAID arrays — transferred securely onto fresh storage media.', price: 'From ₦150,000', time: '1–3 Days', war: 'Verified file handover', guar: 'No data — no charge' },
+  build: { title: 'Custom PC Build', desc: 'Tailored machines for gaming, video editing, CAD, or heavy office work with wholesale component sourcing and clean cable management.', price: 'From ₦200,000 (labor)', time: '3–5 Days', war: '1-year labor warranty', guar: '24-hour stress test' },
+  os: { title: 'Software & OS Setup', desc: 'Clean Windows or macOS install, drivers, updates, essential apps, antivirus setup, and safe data migration from your old system.', price: 'From ₦60,000', time: 'Same Day', war: 'Post-setup WhatsApp help', guar: 'Ready out of the box' },
+  it: { title: 'IT Consultation & Support', desc: 'Scheduled and on-demand IT leadership for SMEs — procurement, cybersecurity audits, backup strategy, and staff support without full-time overhead.', price: '₦80,000 / hour', time: 'Ongoing', war: 'Priority retainer SLAs', guar: 'Direct technician access' }
+};
+document.querySelectorAll('#dirList .dir-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#dirList .dir-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const d = dirs[btn.dataset.dir];
+    document.getElementById('dTitle').textContent = d.title;
+    document.getElementById('dDesc').textContent = d.desc;
+    document.getElementById('dPrice').textContent = d.price;
+    document.getElementById('dTime').textContent = d.time;
+    document.getElementById('dWar').textContent = d.war;
+    document.getElementById('dGuar').textContent = d.guar;
+    document.getElementById('dWa').href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(`Hi! I'm interested in your ${d.title} service.`)}`;
+  });
+});
+
+renderProducts();
+updateCart();
+</script>
+</body>
+</html>
